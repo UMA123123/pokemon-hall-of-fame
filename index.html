@@ -144,7 +144,7 @@
   <!-- トースト通知（alertの代わり） -->
   <div
     id="toast-banner"
-    class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-full bg-slate-900/95 border border-amber-300/80 text-amber-100 text-xs sm:text-sm font-bold shadow-2xl opacity-0 pointer-events-none transition-all duration-300 translate-y-3 whitespace-nowrap max-w-[92vw] truncate"
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-full bg-slate-900/95 border border-amber-300/80 text-amber-100 text-xs sm:text-sm font-bold shadow-2xl opacity-0 pointer-events-none transition-all duration-300 translate-y-3 whitespace-nowrap max-w-[94vw] truncate"
   ></div>
 
   <!-- マスターモード稼働中バー（認証解除時のみ表示） -->
@@ -155,9 +155,9 @@
     <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-amber-200">
         <span>👑</span>
-        <span>マスターモード稼働中（全カードの再編集が可能です）</span>
+        <span>マスターモード稼働中（全カードの再編集・本番保存が可能です）</span>
       </div>
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
         <button
           id="master-new-entry-btn"
           type="button"
@@ -166,11 +166,12 @@
           ＋ 新規殿堂入りを追加
         </button>
         <button
-          id="master-copy-all-top-btn"
+          id="master-sync-reset-btn"
           type="button"
-          class="px-3.5 py-1.5 rounded-lg bg-amber-300/20 border border-amber-300/60 hover:bg-amber-300 hover:text-slate-950 text-amber-200 font-bold text-xs transition cursor-pointer"
+          class="hidden px-3 py-1.5 rounded-lg bg-blue-500/20 border border-blue-300/50 hover:bg-blue-500 hover:text-white text-blue-200 font-bold text-xs transition cursor-pointer"
+          title="ブラウザの一時保存データを消去してGitHubの本番データと完全に同期します"
         >
-          📦 全データ配列をコピー
+          🔄 本番データと同期
         </button>
         <button
           id="master-logout-btn"
@@ -414,7 +415,7 @@
     </div>
   </div>
 
-  <!-- 6. 「マスター用：新規作成＆再編集」モーダル -->
+  <!-- 6. 「マスター用：新規作成＆再編集＆ワンクリック本番保存」モーダル -->
   <div
     id="admin-modal"
     class="fixed inset-0 z-40 hidden items-center justify-center p-3 sm:p-6 bg-slate-950/85 backdrop-blur-md overflow-y-auto"
@@ -440,10 +441,10 @@
           MASTER TOOL
         </span>
         <h2 id="admin-modal-title" class="text-xl sm:text-2xl font-black text-white">
-          スクショ貼り付け＆殿堂入りデータ作成
+          スクショ貼り付け＆殿堂入りデータ保存
         </h2>
         <p class="text-xs text-blue-200/80 mt-1">
-          この画面を開いた状態で <kbd class="px-1.5 py-0.5 rounded bg-slate-900 border border-white/20 text-amber-200">Ctrl + V</kbd> を押すと、コピーした構築スクショをポンッと貼り付けられます。
+          この画面を開いた状態で <kbd class="px-1.5 py-0.5 rounded bg-slate-900 border border-white/20 text-amber-200">Ctrl + V</kbd> を押すと、スクショをポンッと貼り付けられます。
         </p>
       </div>
 
@@ -465,28 +466,18 @@
             <input id="paste-file-input" type="file" accept="image/*" class="hidden" />
           </div>
 
-          <!-- スクショ保存ボタン -->
-          <div class="flex items-center gap-2">
-            <button
-              id="download-img-btn"
-              type="button"
-              disabled
-              class="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 disabled:from-slate-700 disabled:to-slate-800 disabled:text-slate-400 text-slate-950 font-black text-xs sm:text-sm shadow transition cursor-pointer disabled:cursor-not-allowed"
-            >
-              <span>💾</span>
-              <span id="download-img-label">画像を保存（010.png）</span>
-            </button>
+          <div class="flex items-center justify-between gap-2">
+            <span id="paste-status-text" class="text-[11px] text-blue-200/75">
+              ※ 本番保存を押すと画像も自動でアップロードされます
+            </span>
             <button
               id="clear-img-btn"
               type="button"
-              class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs text-blue-200 font-bold transition cursor-pointer"
+              class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-blue-200 font-bold transition cursor-pointer shrink-0"
             >
-              クリア
+              画像をクリア
             </button>
           </div>
-          <p class="text-[11px] text-blue-200/70 leading-relaxed">
-            ※ 保存した画像を GitHub の <code class="text-amber-200">img</code> フォルダにアップロードするとサイトに表示されます。
-          </p>
         </div>
 
         <!-- 右列：基本情報入力フォーム -->
@@ -536,58 +527,86 @@
         </div>
       </div>
 
-      <!-- 下部：生成コード出力＆プレビュー -->
+      <!-- ② GitHub自動保存設定（初回のみ鍵を入力すれば以降は自動） -->
       <div class="mt-6 pt-5 border-t border-amber-300/25">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-          <label for="generated-code-box" class="text-xs font-bold text-amber-200">
-            ② GitHubの <code class="text-white">HALL_OF_FAME_DATA</code> に貼り付けるコード
-          </label>
-          <div class="flex flex-wrap items-center gap-2">
-            <button
-              id="preview-add-btn"
-              type="button"
-              class="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition cursor-pointer"
+        <div class="rounded-2xl bg-slate-950/75 border border-amber-300/30 p-4 mb-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <span class="text-xs font-bold text-amber-200 flex items-center gap-1.5">
+              <span>⚙️</span>
+              <span>GitHub自動保存設定（初回のみ鍵を登録すれば以降はワンクリック保存）</span>
+            </span>
+            <a
+              href="https://github.com/settings/tokens/new?scopes=repo&description=hall-of-fame-editor"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-amber-300/20 border border-amber-300/60 hover:bg-amber-300 hover:text-slate-950 text-amber-200 text-xs font-bold transition"
             >
-              👀 画面に仮反映する
-            </button>
-            <button
-              id="copy-single-btn"
-              type="button"
-              class="px-3.5 py-1.5 rounded-lg bg-slate-800 border border-amber-300/40 hover:bg-slate-700 text-amber-200 text-xs font-bold transition cursor-pointer"
-            >
-              📋 この1件だけコピー
-            </button>
-            <button
-              id="copy-all-array-btn"
-              type="button"
-              class="px-4 py-1.5 rounded-lg bg-gradient-to-r from-amber-300 to-amber-500 hover:brightness-110 text-slate-950 text-xs font-black shadow transition cursor-pointer"
-            >
-              📦 全データ配列をコピー（再編集用）
-            </button>
+              <span>🔑</span>
+              <span>1クリックで鍵を発行する ↗</span>
+            </a>
           </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label for="gh-owner-input" class="block text-[10px] text-blue-200/70 mb-1">GitHubユーザー名</label>
+              <input
+                id="gh-owner-input"
+                type="text"
+                placeholder="例：your-name"
+                class="w-full px-3 py-1.5 rounded-lg bg-blue-950/90 border border-white/15 text-xs text-white focus:outline-none focus:border-amber-300"
+              />
+            </div>
+            <div>
+              <label for="gh-repo-input" class="block text-[10px] text-blue-200/70 mb-1">リポジトリ名</label>
+              <input
+                id="gh-repo-input"
+                type="text"
+                placeholder="例：pokemon-hall-of-fame"
+                class="w-full px-3 py-1.5 rounded-lg bg-blue-950/90 border border-white/15 text-xs text-white focus:outline-none focus:border-amber-300"
+              />
+            </div>
+            <div>
+              <label for="gh-token-input" class="block text-[10px] text-blue-200/70 mb-1">自動保存の鍵（ghp_...）</label>
+              <input
+                id="gh-token-input"
+                type="password"
+                autocomplete="off"
+                placeholder="ghp_xxxxxxxxxxxx"
+                class="w-full px-3 py-1.5 rounded-lg bg-blue-950/90 border border-amber-300/40 text-xs text-white placeholder-blue-200/35 focus:outline-none focus:border-amber-300"
+              />
+            </div>
+          </div>
+          <p class="text-[11px] text-blue-200/65 mt-2">
+            ※ 発行画面が開いたら、Expirationを「No expiration」にして下の緑ボタン「Generate token」を押し、出た文字列を貼り付けてください（このブラウザに自動記憶されます）。
+          </p>
         </div>
-        <textarea
-          id="generated-code-box"
-          readonly
-          rows="7"
-          class="w-full p-3 rounded-xl bg-slate-950/90 border border-amber-300/30 font-mono text-xs text-emerald-300 focus:outline-none"
-        ></textarea>
+
+        <!-- メインアクションボタン群 -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <button
+            id="publish-github-btn"
+            type="button"
+            class="flex-1 flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-500 hover:brightness-110 active:scale-[0.99] text-slate-950 font-black text-sm sm:text-base shadow-lg shadow-amber-500/30 transition cursor-pointer"
+          >
+            <span>🚀</span>
+            <span id="publish-github-label">サイトに本番保存（更新しても消えない）</span>
+          </button>
+
+          <button
+            id="copy-all-array-btn"
+            type="button"
+            class="px-4 py-3.5 rounded-xl bg-slate-800 border border-white/15 hover:bg-slate-700 text-blue-100 text-xs font-bold transition cursor-pointer shrink-0"
+            title="手動でGitHubに貼りたい場合用"
+          >
+            📋 配列コードをコピー
+          </button>
+        </div>
       </div>
     </div>
   </div>
 
   <script>
-    /**
-     * =========================================================================
-     * 殿堂入りデータ管理配列（HALL_OF_FAME_DATA）
-     * -------------------------------------------------------------------------
-     * 【データの追加・再編集方法】
-     * 1. サイト一番下の「🔒 Master」から合言葉を入力してマスターモードに入ります。
-     * 2. 各カードの「✏️ 再編集」または上部の「＋ 新規殿堂入りを追加」から編集します。
-     * 3. 「📦 全データ配列をコピー（再編集用）」を押し、下の const HALL_OF_FAME_DATA = [ ... ];
-     *    の部分を丸ごと貼り替えてGitHubで保存すれば反映されます。
-     * =========================================================================
-     */
+    // === HOF_DATA_START ===
     const HALL_OF_FAME_DATA = [
       {
         no: "001",
@@ -689,25 +708,54 @@
         youtube: ""
       }
     ];
+    // === HOF_DATA_END ===
 
     // =========================================================================
-    // 状態管理＆ユーティリティ
+    // 状態管理＆ローカルバックアップ同期
     // =========================================================================
     let currentSort = "desc"; // "desc": 新しい順 / "asc": 古い順
     let currentQuery = "";
     let activeModalNo = null;
     let isAdminModalOpen = false;
     let isAuthModalOpen = false;
-    let editingOriginalNo = null; // 再編集中の元のNo.（新規時はnull）
+    let editingOriginalNo = null;
     let pastedImageDataUrl = "";
     let isMasterMode = false;
+    let isPublishing = false;
 
     const MASTER_PASS_STORAGE_KEY = "hof_master_passcode_v1";
     const MASTER_SESSION_KEY = "hof_master_unlocked_v1";
+    const LOCAL_BACKUP_KEY = "hof_local_backup_v1";
+    const GH_CONFIG_KEY = "hof_gh_config_v1";
+
+    // 本番保存直後のリロードでも編集内容が消えないよう、ローカルバックアップをマージ
+    function loadMergedData() {
+      try {
+        const raw = localStorage.getItem(LOCAL_BACKUP_KEY);
+        if (!raw) return;
+        const backupList = JSON.parse(raw);
+        if (Array.isArray(backupList) && backupList.length > 0) {
+          HALL_OF_FAME_DATA.length = 0;
+          backupList.forEach((item) => HALL_OF_FAME_DATA.push(item));
+          const syncBtn = document.getElementById("master-sync-reset-btn");
+          if (syncBtn) syncBtn.classList.remove("hidden");
+        }
+      } catch (e) {}
+    }
+
+    function saveLocalBackup() {
+      try {
+        localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify(HALL_OF_FAME_DATA));
+        const syncBtn = document.getElementById("master-sync-reset-btn");
+        if (syncBtn) syncBtn.classList.remove("hidden");
+      } catch (e) {}
+    }
+
+    loadMergedData();
 
     // トースト通知表示
     let toastTimer = null;
-    function showToast(message) {
+    function showToast(message, durationMs = 3500) {
       const toast = document.getElementById("toast-banner");
       toast.textContent = message;
       toast.classList.remove("opacity-0", "translate-y-3");
@@ -716,7 +764,7 @@
       toastTimer = setTimeout(() => {
         toast.classList.add("opacity-0", "translate-y-3");
         toast.classList.remove("opacity-100", "translate-y-0");
-      }, 3000);
+      }, durationMs);
     }
 
     // クリップボードへテキストをコピー（iFrameでも確実に動くexecCommand方式）
@@ -732,7 +780,7 @@
         document.execCommand("copy");
         showToast(successMessage);
       } catch (err) {
-        showToast("⚠️ コピーに失敗しました。手動で選択してコピーしてください");
+        showToast("⚠️ コピーに失敗しました");
       }
       document.body.removeChild(tempArea);
     }
@@ -882,11 +930,11 @@
       openAdminModal(null);
     });
 
-    document.getElementById("master-copy-all-top-btn").addEventListener("click", () => {
-      copyTextToClipboard(
-        buildFullArrayCode(),
-        "📦 全データ配列をコピーしました！GitHubの HALL_OF_FAME_DATA を丸ごと置き換えてください"
-      );
+    document.getElementById("master-sync-reset-btn").addEventListener("click", () => {
+      try {
+        localStorage.removeItem(LOCAL_BACKUP_KEY);
+      } catch (e) {}
+      location.reload();
     });
 
     // =========================================================================
@@ -941,7 +989,7 @@
           <svg class="absolute w-44 h-44 opacity-15 pointer-events-none" viewBox="0 0 120 120" fill="none">
             <circle cx="60" cy="60" r="52" stroke="#f7d774" stroke-width="1.5" stroke-dasharray="4 4"/>
             <circle cx="60" cy="60" r="38" stroke="#f7d774" stroke-width="2"/>
-            <path d="M8 60H44M76 60H112" stroke="#f7d774" stroke-width="2"/>
+            <path d="M8 60H44M76 60H112" stroke="#f7d744" stroke-width="2"/>
             <circle cx="60" cy="60" r="14" stroke="#f7d744" stroke-width="2"/>
           </svg>
           <svg class="${isLarge ? "w-14 h-14 mb-2.5" : "w-11 h-11 mb-2"} drop-shadow-[0_0_12px_rgba(247,215,116,0.45)]" viewBox="0 0 64 64" fill="none">
@@ -1358,7 +1406,7 @@
     });
 
     // =========================================================================
-    // 6. マスター用：新規作成＆再編集ツール
+    // 6. マスター用：新規作成＆再編集＆ワンクリックGitHub本番保存
     // =========================================================================
     const adminModal = document.getElementById("admin-modal");
     const adminModeBadge = document.getElementById("admin-mode-badge");
@@ -1367,8 +1415,7 @@
     const pasteFileInput = document.getElementById("paste-file-input");
     const pastePreviewImg = document.getElementById("paste-preview-img");
     const pastePlaceholder = document.getElementById("paste-placeholder");
-    const downloadImgBtn = document.getElementById("download-img-btn");
-    const downloadImgLabel = document.getElementById("download-img-label");
+    const pasteStatusText = document.getElementById("paste-status-text");
 
     const adminNoInput = document.getElementById("admin-no");
     const adminDateInput = document.getElementById("admin-date");
@@ -1378,7 +1425,77 @@
     const adminCommentInput = document.getElementById("admin-comment");
     const adminRentalInput = document.getElementById("admin-rental");
     const adminYoutubeInput = document.getElementById("admin-youtube");
-    const generatedCodeBox = document.getElementById("generated-code-box");
+
+    const ghOwnerInput = document.getElementById("gh-owner-input");
+    const ghRepoInput = document.getElementById("gh-repo-input");
+    const ghTokenInput = document.getElementById("gh-token-input");
+    const publishGithubBtn = document.getElementById("publish-github-btn");
+    const publishGithubLabel = document.getElementById("publish-github-label");
+
+    // URL（xxx.github.io/repo-name/）からユーザー名とリポジトリ名を自動推測
+    function initGitHubConfigInputs() {
+      let saved = {};
+      try {
+        saved = JSON.parse(localStorage.getItem(GH_CONFIG_KEY) || "{}");
+      } catch (e) {}
+
+      let detectedOwner = saved.owner || "";
+      let detectedRepo = saved.repo || "";
+
+      if (window.location.hostname.endsWith(".github.io")) {
+        if (!detectedOwner) {
+          detectedOwner = window.location.hostname.replace(".github.io", "");
+        }
+        const pathParts = window.location.pathname.split("/").filter(Boolean);
+        if (!detectedRepo && pathParts.length > 0) {
+          detectedRepo = pathParts[0];
+        }
+      }
+
+      ghOwnerInput.value = detectedOwner;
+      ghRepoInput.value = detectedRepo || "pokemon-hall-of-fame";
+      ghTokenInput.value = saved.token || "";
+    }
+
+    function saveGitHubConfigInputs() {
+      try {
+        localStorage.setItem(
+          GH_CONFIG_KEY,
+          JSON.stringify({
+            owner: ghOwnerInput.value.trim(),
+            repo: ghRepoInput.value.trim(),
+            token: ghTokenInput.value.trim()
+          })
+        );
+      } catch (e) {}
+    }
+
+    [ghOwnerInput, ghRepoInput, ghTokenInput].forEach((el) => {
+      el.addEventListener("input", saveGitHubConfigInputs);
+    });
+
+    initGitHubConfigInputs();
+
+    // UTF-8文字列を安全にBase64エンコード・デコードするヘルパー
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let binary = "";
+      const chunkSize = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunkSize) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+      }
+      return btoa(binary);
+    }
+
+    function base64ToUtf8(base64) {
+      const clean = base64.replace(/\s/g, "");
+      const binary = atob(clean);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return new TextDecoder().decode(bytes);
+    }
 
     // 文字列をJSコード用に安全にエスケープする
     function escapeJsString(str) {
@@ -1426,12 +1543,6 @@
       };
     }
 
-    // 全データ配列（HALL_OF_FAME_DATA）のコード全文を構築
-    function buildFullArrayCode() {
-      const blocks = HALL_OF_FAME_DATA.map((item) => formatEntryBlock(item)).join(",\n");
-      return `    const HALL_OF_FAME_DATA = [\n${blocks}\n    ];`;
-    }
-
     // 貼り付けられた画像ファイルをPNGのデータURLに変換してセット
     function handleImageFile(file) {
       if (!file || !file.type.startsWith("image/")) {
@@ -1452,7 +1563,7 @@
           pastePreviewImg.src = pastedImageDataUrl;
           pastePreviewImg.classList.remove("hidden");
           pastePlaceholder.classList.add("hidden");
-          downloadImgBtn.disabled = false;
+          pasteStatusText.textContent = "✅ 新しいスクショをセットしました（本番保存で自動アップロードされます）";
           showToast("✅ スクショを貼り付けました！");
         };
         img.src = e.target.result;
@@ -1460,22 +1571,13 @@
       reader.readAsDataURL(file);
     }
 
-    // コピペ用コードと保存ボタンラベルをリアルタイム更新
-    function updateGeneratedCode() {
-      const entry = getFormEntryData();
-      downloadImgLabel.textContent = `画像を保存（${entry.no}.png）`;
-      generatedCodeBox.value = `${formatEntryBlock(entry)},`;
-    }
-
-    // 編集・新規作成モーダルを開く（targetNo が指定されていれば再編集モード）
+    // 編集・新規作成モーダルを開く
     function openAdminModal(targetNo = null) {
       isAdminModalOpen = true;
       editingOriginalNo = targetNo;
-
-      // 貼り付け画像をリセット
       pastedImageDataUrl = "";
       pasteFileInput.value = "";
-      downloadImgBtn.disabled = true;
+      pasteStatusText.textContent = "※ 本番保存を押すと画像も自動でアップロードされます";
 
       if (targetNo !== null) {
         const existing = HALL_OF_FAME_DATA.find((d) => d.no === targetNo);
@@ -1492,14 +1594,7 @@
           adminRentalInput.value = existing.rentalId || "";
           adminYoutubeInput.value = existing.youtube || "";
 
-          // 既存画像があればプレビュー表示（データURLなら保存も可）
-          if (existing.image && existing.image.startsWith("data:image/")) {
-            pastedImageDataUrl = existing.image;
-            pastePreviewImg.src = existing.image;
-            pastePreviewImg.classList.remove("hidden");
-            pastePlaceholder.classList.add("hidden");
-            downloadImgBtn.disabled = false;
-          } else if (existing.image) {
+          if (existing.image) {
             pastePreviewImg.src = existing.image;
             pastePreviewImg.classList.remove("hidden");
             pastePlaceholder.classList.add("hidden");
@@ -1514,7 +1609,7 @@
         }
       } else {
         adminModeBadge.textContent = "NEW ENTRY";
-        adminModalTitle.textContent = "スクショ貼り付け＆新規殿堂入り作成";
+        adminModalTitle.textContent = "スクショ貼り付け＆新規殿堂入り追加";
 
         adminNoInput.value = getNextNoString();
         adminDateInput.value = new Date().toISOString().slice(0, 10);
@@ -1530,7 +1625,6 @@
         pastePlaceholder.classList.remove("hidden");
       }
 
-      updateGeneratedCode();
       adminModal.classList.remove("hidden");
       adminModal.classList.add("flex");
       document.body.style.overflow = "hidden";
@@ -1549,18 +1643,6 @@
     adminModal.addEventListener("click", (e) => {
       if (e.target === adminModal) closeAdminModal();
     });
-
-    // フォーム入力のリアルタイム監視
-    [
-      adminNoInput,
-      adminDateInput,
-      adminTrainerInput,
-      adminRuleInput,
-      adminConceptInput,
-      adminCommentInput,
-      adminRentalInput,
-      adminYoutubeInput
-    ].forEach((el) => el.addEventListener("input", updateGeneratedCode));
 
     // クリップボード貼り付け（Ctrl + V）監視
     document.addEventListener("paste", (e) => {
@@ -1599,19 +1681,6 @@
       }
     });
 
-    // スクショ画像ダウンロード（010.png等）
-    downloadImgBtn.addEventListener("click", () => {
-      if (!pastedImageDataUrl) return;
-      const no = adminNoInput.value.trim() || "010";
-      const link = document.createElement("a");
-      link.href = pastedImageDataUrl;
-      link.download = `${no}.png`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      showToast(`💾 ${no}.png を保存しました！GitHubの img フォルダへ入れてください`);
-    });
-
     // 画像クリア
     document.getElementById("clear-img-btn").addEventListener("click", () => {
       pastedImageDataUrl = "";
@@ -1619,10 +1688,49 @@
       pastePreviewImg.classList.add("hidden");
       pastePlaceholder.classList.remove("hidden");
       pasteFileInput.value = "";
-      downloadImgBtn.disabled = true;
+      pasteStatusText.textContent = "画像をクリアしました";
     });
 
-    // メモリ上の配列に現在フォームの内容を反映するヘルパー
+    // GitHub API ヘルパー：ファイルの取得・作成・上書き
+    async function githubGetFile(owner, repo, path, token) {
+      const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}?t=${Date.now()}`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: "application/vnd.github+json"
+        }
+      });
+      if (res.status === 404) return null;
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.message || `GitHub取得エラー (${res.status})`);
+      }
+      return await res.json();
+    }
+
+    async function githubPutFile(owner, repo, path, base64Content, message, token, sha = null) {
+      const body = {
+        message,
+        content: base64Content
+      };
+      if (sha) body.sha = sha;
+
+      const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}`, {
+        method: "PUT",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: "application/vnd.github+json",
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(body)
+      });
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.message || `GitHub保存エラー (${res.status})`);
+      }
+      return await res.json();
+    }
+
+    // メモリ上の配列に現在フォームの内容を反映する
     function applyFormToMemoryArray() {
       const formEntry = getFormEntryData();
       const targetKey = editingOriginalNo !== null ? editingOriginalNo : formEntry.no;
@@ -1630,7 +1738,7 @@
 
       const previewEntry = {
         ...formEntry,
-        image: pastedImageDataUrl || formEntry.image
+        image: pastedImageDataUrl || (idx >= 0 ? HALL_OF_FAME_DATA[idx].image : formEntry.image)
       };
 
       if (idx >= 0) {
@@ -1638,56 +1746,109 @@
       } else {
         HALL_OF_FAME_DATA.push(previewEntry);
       }
+
+      saveLocalBackup();
       return formEntry;
     }
 
-    // 1件分コードコピー
-    document.getElementById("copy-single-btn").addEventListener("click", () => {
-      copyTextToClipboard(
-        generatedCodeBox.value,
-        "📋 この1件分のコードをコピーしました！"
-      );
-    });
-
-    // 全データ配列コピー（再編集・一括反映用）
-    document.getElementById("copy-all-array-btn").addEventListener("click", () => {
-      // コピー用にimageパスはimg/XXX.pngのcleanな配列を構築
-      const formEntry = getFormEntryData();
-      const targetKey = editingOriginalNo !== null ? editingOriginalNo : formEntry.no;
-      const clonedList = HALL_OF_FAME_DATA.map((item) => ({
+    // クリーンな配列コード（imageはimg/XXX.pngパス）を生成
+    function buildCleanArrayBlock() {
+      const cleanList = HALL_OF_FAME_DATA.map((item) => ({
         ...item,
-        image: item.image && item.image.startsWith("data:image/") ? `img/${item.no}.png` : item.image
+        image: `img/${item.no}.png`
       }));
+      const blocks = cleanList.map((item) => formatEntryBlock(item)).join(",\n");
+      return `    // === HOF_DATA_START ===\n    const HALL_OF_FAME_DATA = [\n${blocks}\n    ];\n    // === HOF_DATA_END ===`;
+    }
 
-      const idx = clonedList.findIndex((d) => d.no === targetKey);
-      if (idx >= 0) {
-        clonedList[idx] = formEntry;
-      } else {
-        clonedList.push(formEntry);
+    // 🚀 サイトに本番保存（GitHubへ画像＆index.htmlを自動アップロード）
+    publishGithubBtn.addEventListener("click", async () => {
+      if (isPublishing) return;
+
+      const owner = ghOwnerInput.value.trim();
+      const repo = ghRepoInput.value.trim();
+      const token = ghTokenInput.value.trim();
+
+      if (!owner || !repo || !token) {
+        showToast("⚠️ 上の欄に「ユーザー名・リポジトリ名・自動保存の鍵」を入力してください");
+        ghTokenInput.focus();
+        return;
       }
 
-      const blocks = clonedList.map((item) => formatEntryBlock(item)).join(",\n");
-      const fullCode = `    const HALL_OF_FAME_DATA = [\n${blocks}\n    ];`;
+      saveGitHubConfigInputs();
+      isPublishing = true;
+      publishGithubBtn.disabled = true;
+      publishGithubLabel.textContent = "⏳ GitHubに本番保存中...";
 
-      // 画面側も同時に更新
+      try {
+        const savedEntry = applyFormToMemoryArray();
+
+        // 1. 新しいスクショ画像が貼り付けられていれば img/XXX.png をアップロード
+        if (pastedImageDataUrl && pastedImageDataUrl.startsWith("data:image/")) {
+          publishGithubLabel.textContent = `⏳ スクショ画像（img/${savedEntry.no}.png）をアップロード中...`;
+          const imgPath = `img/${savedEntry.no}.png`;
+          const base64Img = pastedImageDataUrl.split(",")[1];
+          const existingImg = await githubGetFile(owner, repo, imgPath, token);
+          await githubPutFile(
+            owner,
+            repo,
+            imgPath,
+            base64Img,
+            `Upload party screenshot ${savedEntry.no}.png`,
+            token,
+            existingImg ? existingImg.sha : null
+          );
+        }
+
+        // 2. index.html を取得して HOF_DATA_START 〜 HOF_DATA_END を書き換え
+        publishGithubLabel.textContent = "⏳ index.html のデータを更新中...";
+        const indexFile = await githubGetFile(owner, repo, "index.html", token);
+        if (!indexFile || !indexFile.content) {
+          throw new Error("GitHub上に index.html が見つかりませんでした。リポジトリ名を確認してください。");
+        }
+
+        const currentHtml = base64ToUtf8(indexFile.content);
+        const newDataSection = buildCleanArrayBlock();
+
+        const markerRegex = /\/\/ === HOF_DATA_START ===[\s\S]*?\/\/ === HOF_DATA_END ===/;
+        if (!markerRegex.test(currentHtml)) {
+          throw new Error("index.html 内のデータマーカーが見つかりませんでした。最新のHTMLを1度上書き保存してください。");
+        }
+
+        const updatedHtml = currentHtml.replace(markerRegex, newDataSection.trim());
+        await githubPutFile(
+          owner,
+          repo,
+          "index.html",
+          utf8ToBase64(updatedHtml),
+          `Update Hall of Fame No.${savedEntry.no} (${savedEntry.trainer})`,
+          token,
+          indexFile.sha
+        );
+
+        closeAdminModal();
+        renderLatestPickup();
+        renderGrid();
+        triggerCelebration(true);
+        showToast(`🎉 No.${savedEntry.no} ${savedEntry.trainer} をGitHubに本番保存しました！（約1分で全視聴者に反映されます）`, 5000);
+      } catch (err) {
+        showToast(`⚠️ 保存エラー: ${err.message}`, 5500);
+      } finally {
+        isPublishing = false;
+        publishGithubBtn.disabled = false;
+        publishGithubLabel.textContent = "サイトに本番保存（更新しても消えない）";
+      }
+    });
+
+    // 手動コピー用ボタン
+    document.getElementById("copy-all-array-btn").addEventListener("click", () => {
       applyFormToMemoryArray();
       renderLatestPickup();
       renderGrid();
-
       copyTextToClipboard(
-        fullCode,
-        "📦 全データ配列をコピーしました！GitHubの HALL_OF_FAME_DATA を丸ごと上書きしてください"
+        buildCleanArrayBlock(),
+        "📋 配列コードをコピーしました！"
       );
-    });
-
-    // サイトに仮反映してその場でプレビュー
-    document.getElementById("preview-add-btn").addEventListener("click", () => {
-      const saved = applyFormToMemoryArray();
-      closeAdminModal();
-      renderLatestPickup();
-      renderGrid();
-      triggerCelebration(true);
-      showToast(`👀 No.${saved.no} ${saved.trainer} を画面に仮反映しました！`);
     });
 
     // Escapeキーでモーダルを閉じる
@@ -1695,7 +1856,7 @@
       if (e.key === "Escape") {
         if (isAuthModalOpen) closeAuthModal();
         if (activeModalNo !== null) closeCertificateModal();
-        if (isAdminModalOpen) closeAdminModal();
+        if (isAdminModalOpen && !isPublishing) closeAdminModal();
       }
     });
 
@@ -1869,7 +2030,6 @@
       animateBg();
       animateConfetti();
 
-      // セッション中はマスターモード状態を復元
       try {
         if (sessionStorage.getItem(MASTER_SESSION_KEY) === "1") {
           setMasterMode(true);
