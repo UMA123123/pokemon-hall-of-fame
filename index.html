@@ -141,7 +141,7 @@
   <!-- 前面：紙吹雪（Confetti） Canvas -->
   <canvas id="confetti-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-50"></canvas>
 
-  <!-- トースト通知（alertの代わり） -->
+  <!-- トースト通知 -->
   <div
     id="toast-banner"
     class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-full bg-slate-900/95 border border-amber-300/80 text-amber-100 text-xs sm:text-sm font-bold shadow-2xl opacity-0 pointer-events-none transition-all duration-300 translate-y-3 whitespace-nowrap max-w-[94vw] truncate"
@@ -202,7 +202,6 @@
 
     <!-- 1. ヘッダー＆ヒーローセクション -->
     <header class="text-center mb-10 sm:mb-14">
-      <!-- 荘厳な抽象エンブレム（SVG） -->
       <div class="inline-flex items-center justify-center mb-4">
         <svg class="w-20 h-20 sm:w-24 sm:h-24 drop-shadow-[0_0_20px_rgba(247,215,116,0.55)]" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <defs>
@@ -260,7 +259,6 @@
     <!-- 2. 検索＆並び替えバー -->
     <section class="mb-8 rounded-2xl bg-slate-900/60 border border-amber-300/25 p-4 sm:p-5 backdrop-blur-md shadow-xl">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <!-- リアルタイム検索ボックス -->
         <div class="relative flex-1">
           <svg class="w-4 h-4 text-amber-300/80 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z" />
@@ -273,7 +271,6 @@
           />
         </div>
 
-        <!-- 並び替え切り替えボタン（新しい順 / 古い順） -->
         <div class="flex items-center gap-2 shrink-0">
           <span class="text-xs text-blue-200/70 hidden sm:inline">並び替え：</span>
           <div class="inline-flex rounded-xl bg-blue-950/80 p-1 border border-amber-300/25">
@@ -295,7 +292,6 @@
         </div>
       </div>
 
-      <!-- 表示件数ステータス -->
       <div class="mt-3.5 pt-3 border-t border-white/10 flex items-center justify-between text-xs text-blue-200/70">
         <span>※ 複数回殿堂入りしたトレーナーには自動で「👑 冠バッジ」が付与されます</span>
         <span id="filtered-status" class="font-bold text-amber-200/90"></span>
@@ -306,7 +302,6 @@
     <main>
       <div id="hof-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
 
-      <!-- 検索結果ゼロ時のメッセージ -->
       <div id="empty-state" class="hidden text-center py-16 px-6 rounded-2xl bg-slate-900/50 border border-white/10">
         <p class="text-lg font-bold text-amber-200 mb-2">該当する殿堂入り記録が見つかりませんでした</p>
         <p class="text-sm text-blue-200/70">検索キーワードを変更してお試しください。</p>
@@ -341,7 +336,6 @@
     aria-labelledby="modal-trainer-name"
   >
     <div id="modal-panel" class="certificate-frame relative w-full max-w-2xl rounded-3xl p-5 sm:p-8 my-auto transform transition-all duration-300 scale-95 opacity-0">
-      <!-- 閉じるボタン -->
       <button
         id="modal-close-btn"
         type="button"
@@ -353,7 +347,6 @@
         </svg>
       </button>
 
-      <!-- モーダル内コンテンツ（JSで動的描画） -->
       <div id="modal-content"></div>
     </div>
   </div>
@@ -424,7 +417,6 @@
     aria-labelledby="admin-modal-title"
   >
     <div class="relative w-full max-w-3xl rounded-3xl bg-gradient-to-b from-[#132863] to-[#081233] border-2 border-amber-300/70 shadow-2xl p-5 sm:p-8 my-auto">
-      <!-- 閉じるボタン -->
       <button
         id="admin-close-btn"
         type="button"
@@ -461,7 +453,7 @@
             <div id="paste-placeholder" class="text-center p-4">
               <div class="text-3xl mb-2 group-hover:scale-110 transition-transform">📋</div>
               <p class="text-sm font-bold text-amber-100">ここで Ctrl + V で貼り付け！</p>
-              <p class="text-[11px] text-blue-200/65 mt-1">またはクリックして画像ファイルを選択 / ドラッグ＆ドロップ</p>
+              <p class="text-[11px] text-blue-200/65 mt-1">※ 既存の画像を変えない場合はそのまま空欄で保存してOK</p>
             </div>
             <input id="paste-file-input" type="file" accept="image/*" class="hidden" />
           </div>
@@ -485,7 +477,7 @@
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label for="admin-no" class="block text-xs font-bold text-amber-200 mb-1">通し番号 (No.)</label>
-              <input id="admin-no" type="text" value="010" class="w-full px-3 py-2 rounded-xl bg-blue-950/90 border border-amber-300/35 text-sm text-white focus:outline-none focus:border-amber-300" />
+              <input id="admin-no" type="text" value="011" class="w-full px-3 py-2 rounded-xl bg-blue-950/90 border border-amber-300/35 text-sm text-white focus:outline-none focus:border-amber-300" />
             </div>
             <div>
               <label for="admin-date" class="block text-xs font-bold text-amber-200 mb-1">殿堂入り日</label>
@@ -520,14 +512,14 @@
               <input id="admin-rental" type="text" placeholder="空欄でもOK" class="w-full px-3 py-2 rounded-xl bg-blue-950/90 border border-amber-300/35 text-sm text-white placeholder-blue-200/40 focus:outline-none focus:border-amber-300" />
             </div>
             <div>
-              <label for="admin-youtube" class="block text-xs font-bold text-amber-200 mb-1">アーカイブURL（任意）</label>
-              <input id="admin-youtube" type="text" placeholder="https://youtu.be/..." class="w-full px-3 py-2 rounded-xl bg-blue-950/90 border border-amber-300/35 text-sm text-white placeholder-blue-200/40 focus:outline-none focus:border-amber-300" />
+              <label for="admin-youtube" class="block text-xs font-bold text-amber-200 mb-1">🎥 アーカイブURL</label>
+              <input id="admin-youtube" type="text" placeholder="https://www.youtube.com/watch?v=..." class="w-full px-3 py-2 rounded-xl bg-blue-950/90 border border-amber-300/35 text-sm text-white placeholder-blue-200/40 focus:outline-none focus:border-amber-300" />
             </div>
           </div>
         </div>
       </div>
 
-      <!-- ② GitHub自動保存設定（初回のみ鍵を入力すれば以降は自動） -->
+      <!-- ② GitHub自動保存設定 -->
       <div class="mt-6 pt-5 border-t border-amber-300/25">
         <div class="rounded-2xl bg-slate-950/75 border border-amber-300/30 p-4 mb-4">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
@@ -576,9 +568,6 @@
               />
             </div>
           </div>
-          <p class="text-[11px] text-blue-200/65 mt-2">
-            ※ 発行画面が開いたら、Expirationを「No expiration」にして下の緑ボタン「Generate token」を押し、出た文字列を貼り付けてください（このブラウザに自動記憶されます）。
-          </p>
         </div>
 
         <!-- メインアクションボタン群 -->
@@ -664,14 +653,14 @@
         youtube: ""
       },
       {
-        no: "008",
-        date: "2026-11-24",
-        trainer: "あぶりいくら",
+        no: "006",
+        date: "2026-11-21",
+        trainer: "Salt",
         rule: "視聴者構築縛り",
-        concept: "あぶりいくらさんの殿堂入り構築",
+        concept: "Saltさんの殿堂入り構築",
         rentalId: "",
         comment: "殿堂入りおめでとうございます！",
-        image: "img/008.png",
+        image: "img/006.png",
         youtube: ""
       },
       {
@@ -683,6 +672,17 @@
         rentalId: "",
         comment: "マスターからの殿堂入りコメントをここに記入してください。",
         image: "img/007.png",
+        youtube: ""
+      },
+      {
+        no: "008",
+        date: "2026-11-24",
+        trainer: "あぶりいくら",
+        rule: "視聴者構築縛り",
+        concept: "あぶりいくらさんの殿堂入り構築",
+        rentalId: "",
+        comment: "殿堂入りおめでとうございます！",
+        image: "img/008.png",
         youtube: ""
       },
       {
@@ -706,25 +706,14 @@
         comment: "最新の殿堂入りおめでとうございます！マスターからのコメントをここに記入してください。",
         image: "img/010.png",
         youtube: ""
-      },
-      {
-        no: "006",
-        date: "2026-11-21",
-        trainer: "Salt",
-        rule: "視聴者構築縛り",
-        concept: "Saltさんの殿堂入り構築",
-        rentalId: "",
-        comment: "殿堂入りおめでとうございます！",
-        image: "img/006.png",
-        youtube: ""
       }
     ];
     // === HOF_DATA_END ===
 
     // =========================================================================
-    // 状態管理＆ローカルバックアップ同期
+    // 状態管理＆一時バックアップ同期（GitHub Pages反映待ちの3分間のみ有効）
     // =========================================================================
-    let currentSort = "desc"; // "desc": 新しい順 / "asc": 古い順
+    let currentSort = "desc";
     let currentQuery = "";
     let activeModalNo = null;
     let isAdminModalOpen = false;
@@ -736,18 +725,27 @@
 
     const MASTER_PASS_STORAGE_KEY = "hof_master_passcode_v1";
     const MASTER_SESSION_KEY = "hof_master_unlocked_v1";
-    const LOCAL_BACKUP_KEY = "hof_local_backup_v1";
+    const LOCAL_BACKUP_KEY = "hof_local_backup_v2";
     const GH_CONFIG_KEY = "hof_gh_config_v1";
+    const BACKUP_TTL_MS = 3 * 60 * 1000; // 3分経過後は自動的にGitHubの本番データを正とする
 
-    // 本番保存直後のリロードでも編集内容が消えないよう、ローカルバックアップをマージ
     function loadMergedData() {
       try {
+        // 旧バージョンの残存バックアップを削除
+        localStorage.removeItem("hof_local_backup_v1");
+
         const raw = localStorage.getItem(LOCAL_BACKUP_KEY);
         if (!raw) return;
-        const backupList = JSON.parse(raw);
-        if (Array.isArray(backupList) && backupList.length > 0) {
+        const parsed = JSON.parse(raw);
+
+        if (!parsed || !parsed.savedAt || Date.now() - parsed.savedAt > BACKUP_TTL_MS) {
+          localStorage.removeItem(LOCAL_BACKUP_KEY);
+          return;
+        }
+
+        if (Array.isArray(parsed.list) && parsed.list.length > 0) {
           HALL_OF_FAME_DATA.length = 0;
-          backupList.forEach((item) => HALL_OF_FAME_DATA.push(item));
+          parsed.list.forEach((item) => HALL_OF_FAME_DATA.push(item));
           const syncBtn = document.getElementById("master-sync-reset-btn");
           if (syncBtn) syncBtn.classList.remove("hidden");
         }
@@ -756,7 +754,13 @@
 
     function saveLocalBackup() {
       try {
-        localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify(HALL_OF_FAME_DATA));
+        localStorage.setItem(
+          LOCAL_BACKUP_KEY,
+          JSON.stringify({
+            savedAt: Date.now(),
+            list: HALL_OF_FAME_DATA
+          })
+        );
         const syncBtn = document.getElementById("master-sync-reset-btn");
         if (syncBtn) syncBtn.classList.remove("hidden");
       } catch (e) {}
@@ -778,7 +782,6 @@
       }, durationMs);
     }
 
-    // クリップボードへテキストをコピー（iFrameでも確実に動くexecCommand方式）
     function copyTextToClipboard(text, successMessage) {
       const tempArea = document.createElement("textarea");
       tempArea.value = text;
@@ -796,7 +799,6 @@
       document.body.removeChild(tempArea);
     }
 
-    // 同じ投稿者の殿堂入り回数（冠数）を自動集計
     function getTrainerCrownCounts() {
       return HALL_OF_FAME_DATA.reduce((acc, item) => {
         acc[item.trainer] = (acc[item.trainer] || 0) + 1;
@@ -804,7 +806,6 @@
       }, {});
     }
 
-    // お祝いカウントの読み込み（localStorage）
     function getApplauseCount(no) {
       try {
         const saved = localStorage.getItem(`hof_applause_${no}`);
@@ -993,15 +994,14 @@
       return "bg-amber-400/20 border-amber-300/50 text-amber-200";
     }
 
-    // 画像未設定・読み込みエラー時に表示する紋章フォールバックHTML
     function getEmblemFallbackHTML(no, isLarge = false) {
       return `
         <div class="w-full h-full flex flex-col items-center justify-center relative overflow-hidden bg-gradient-to-br from-[#0e1f4d] via-[#091538] to-[#050b1e] p-4 select-none">
           <svg class="absolute w-44 h-44 opacity-15 pointer-events-none" viewBox="0 0 120 120" fill="none">
             <circle cx="60" cy="60" r="52" stroke="#f7d774" stroke-width="1.5" stroke-dasharray="4 4"/>
-            <circle cx="60" cy="60" r="38" stroke="#f7d774" stroke-width="2"/>
-            <path d="M8 60H44M76 60H112" stroke="#f7d744" stroke-width="2"/>
-            <circle cx="60" cy="60" r="14" stroke="#f7d744" stroke-width="2"/>
+            <circle cx="60" cy="60" r="38" stroke="#f7d744" stroke-width="2"/>
+            <path d="M8 60H44M76 60H112" stroke="#f7d774" stroke-width="2"/>
+            <circle cx="60" cy="60" r="14" stroke="#f7d774" stroke-width="2"/>
           </svg>
           <svg class="${isLarge ? "w-14 h-14 mb-2.5" : "w-11 h-11 mb-2"} drop-shadow-[0_0_12px_rgba(247,215,116,0.45)]" viewBox="0 0 64 64" fill="none">
             <circle cx="32" cy="34" r="22" stroke="#f7d774" stroke-width="2.2" fill="rgba(14,31,77,0.85)"/>
@@ -1027,7 +1027,6 @@
       }
     };
 
-    // 構築スクショ表示エリア（Switch等の16:9スクショが切れない aspect-video + object-contain）
     function renderPartyVisual(item, isLarge = false) {
       if (item.image && item.image.trim() !== "") {
         return `
@@ -1166,6 +1165,7 @@
 
       grid.innerHTML = filtered.map((item) => {
         const crowns = crownCounts[item.trainer] || 1;
+        const hasArchive = item.youtube && item.youtube.trim() !== "";
 
         return `
           <article
@@ -1209,11 +1209,20 @@
                 ${renderPartyVisual(item, false)}
               </div>
 
-              <!-- ルールタグ & コンセプト -->
+              <!-- ルールタグ＆アーカイブ状況＆コンセプト -->
               <div>
-                <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold border mb-2 ${getRuleBadgeClass(item.rule)}">
-                  ${item.rule}
-                </span>
+                <div class="flex flex-wrap items-center gap-1.5 mb-2">
+                  <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${getRuleBadgeClass(item.rule)}">
+                    ${item.rule}
+                  </span>
+                  ${
+                    hasArchive
+                      ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 border border-rose-400/45 text-rose-200">🎥 アーカイブあり</span>`
+                      : isMasterMode
+                        ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-700/60 border border-slate-500/40 text-slate-300">アーカイブ未設定</span>`
+                        : ""
+                  }
+                </div>
                 <p class="text-sm font-bold text-amber-100 leading-snug">
                   ${item.concept}
                 </p>
@@ -1229,7 +1238,6 @@
         `;
       }).join("");
 
-      // カードクリックイベント登録
       grid.querySelectorAll("article[data-no]").forEach((card) => {
         const no = card.getAttribute("data-no");
         card.addEventListener("click", (e) => {
@@ -1244,7 +1252,6 @@
         });
       });
 
-      // カード上の「再編集」ボタンイベント登録
       grid.querySelectorAll(".master-edit-btn").forEach((btn) => {
         btn.addEventListener("click", (e) => {
           e.stopPropagation();
@@ -1273,7 +1280,6 @@
       triggerCelebration(false);
 
       modalContent.innerHTML = `
-        <!-- 認定証ヘッダー -->
         <div class="text-center border-b border-amber-300/30 pb-5 mb-6">
           <p class="font-cinzel text-xs sm:text-sm tracking-[0.3em] text-amber-300 font-bold mb-1">
             CONGRATULATIONS!
@@ -1288,7 +1294,6 @@
           </div>
         </div>
 
-        <!-- トレーナー名・リボン・ルール -->
         <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
           <div class="flex flex-wrap items-center gap-2.5">
             <h3 id="modal-trainer-name" class="text-2xl sm:text-3xl font-black text-white">${item.trainer}</h3>
@@ -1314,12 +1319,10 @@
           </div>
         </div>
 
-        <!-- 構築スクショ画像エリア（拡大表示） -->
         <div class="mb-5">
           ${renderPartyVisual(item, true)}
         </div>
 
-        <!-- 構築コンセプト＆レンタルID -->
         <div class="rounded-xl bg-blue-950/70 border border-amber-300/25 p-4 mb-5">
           <p class="text-[11px] text-amber-300/80 font-bold mb-1">構築コンセプト</p>
           <p class="text-base font-bold text-white leading-snug">${item.concept}</p>
@@ -1330,7 +1333,6 @@
           }
         </div>
 
-        <!-- 配信者（マスター）からの一言コメント -->
         <div class="rounded-2xl bg-gradient-to-br from-amber-400/15 via-blue-950/80 to-blue-950/90 border border-amber-300/45 p-4 sm:p-5 mb-6">
           <p class="text-xs font-bold text-amber-300 mb-2 flex items-center gap-1.5">
             <span>💬</span>
@@ -1341,7 +1343,6 @@
           </p>
         </div>
 
-        <!-- アクションボタン群 -->
         <div class="flex flex-col sm:flex-row gap-3">
           ${
             item.youtube && item.youtube.trim() !== ""
@@ -1443,7 +1444,6 @@
     const publishGithubBtn = document.getElementById("publish-github-btn");
     const publishGithubLabel = document.getElementById("publish-github-label");
 
-    // URL（xxx.github.io/repo-name/）からユーザー名とリポジトリ名を自動推測
     function initGitHubConfigInputs() {
       let saved = {};
       try {
@@ -1487,7 +1487,6 @@
 
     initGitHubConfigInputs();
 
-    // UTF-8文字列を安全にBase64エンコード・デコードするヘルパー
     function utf8ToBase64(str) {
       const bytes = new TextEncoder().encode(str);
       let binary = "";
@@ -1508,7 +1507,6 @@
       return new TextDecoder().decode(bytes);
     }
 
-    // 文字列をJSコード用に安全にエスケープする
     function escapeJsString(str) {
       return String(str || "")
         .replace(/\\/g, "\\\\")
@@ -1516,13 +1514,11 @@
         .replace(/\r?\n/g, " ");
     }
 
-    // 次の通し番号を自動計算
     function getNextNoString() {
-      const maxNo = HALL_OF_FAME_DATA.reduce((max, item) => Math.max(max, Number(item.no) || 0), 0);
+      const maxNo = HALL_OF_FAME_DATA.reduce((max, item) => Math.max(max, Math.floor(Number(item.no) || 0)), 0);
       return String(maxNo + 1).padStart(3, "0");
     }
 
-    // 1オブジェクトをJSコード文字列へ整形
     function formatEntryBlock(entry) {
       return `      {
         no: "${escapeJsString(entry.no)}",
@@ -1537,10 +1533,14 @@
       }`;
     }
 
-    // フォームの現在値からオブジェクトを作成
     function getFormEntryData() {
       const no = adminNoInput.value.trim() || getNextNoString();
       const trainer = adminTrainerInput.value.trim() || "投稿者名";
+      let youtubeVal = adminYoutubeInput.value.trim();
+      if (youtubeVal !== "" && !/^https?:\/\//i.test(youtubeVal)) {
+        youtubeVal = "https://" + youtubeVal;
+      }
+
       return {
         no,
         date: adminDateInput.value || new Date().toISOString().slice(0, 10),
@@ -1550,11 +1550,10 @@
         rentalId: adminRentalInput.value.trim(),
         comment: adminCommentInput.value.trim() || "殿堂入りおめでとうございます！",
         image: `img/${no}.png`,
-        youtube: adminYoutubeInput.value.trim()
+        youtube: youtubeVal
       };
     }
 
-    // 貼り付けられた画像ファイルをPNGのデータURLに変換してセット
     function handleImageFile(file) {
       if (!file || !file.type.startsWith("image/")) {
         showToast("⚠️ 画像ファイルを貼り付けるか選択してください");
@@ -1582,7 +1581,6 @@
       reader.readAsDataURL(file);
     }
 
-    // 編集・新規作成モーダルを開く
     function openAdminModal(targetNo = null) {
       isAdminModalOpen = true;
       editingOriginalNo = targetNo;
@@ -1639,7 +1637,7 @@
       adminModal.classList.remove("hidden");
       adminModal.classList.add("flex");
       document.body.style.overflow = "hidden";
-      pasteDropzone.focus();
+      adminYoutubeInput.focus();
     }
 
     function closeAdminModal() {
@@ -1655,7 +1653,6 @@
       if (e.target === adminModal) closeAdminModal();
     });
 
-    // クリップボード貼り付け（Ctrl + V）監視
     document.addEventListener("paste", (e) => {
       if (!isAdminModalOpen) return;
       const items = e.clipboardData && e.clipboardData.items;
@@ -1670,7 +1667,6 @@
       }
     });
 
-    // クリック選択＆ドラッグ＆ドロップ対応
     pasteDropzone.addEventListener("click", () => pasteFileInput.click());
     pasteFileInput.addEventListener("change", (e) => {
       if (e.target.files && e.target.files[0]) {
@@ -1692,7 +1688,6 @@
       }
     });
 
-    // 画像クリア
     document.getElementById("clear-img-btn").addEventListener("click", () => {
       pastedImageDataUrl = "";
       pastePreviewImg.src = "";
@@ -1702,9 +1697,11 @@
       pasteStatusText.textContent = "画像をクリアしました";
     });
 
-    // GitHub API ヘルパー：ファイルの取得・作成・上書き
+    // GitHub API ヘルパー（キャッシュ完全無効化）
     async function githubGetFile(owner, repo, path, token) {
       const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}?t=${Date.now()}`, {
+        method: "GET",
+        cache: "no-store",
         headers: {
           Authorization: `Bearer ${token}`,
           Accept: "application/vnd.github+json"
@@ -1741,7 +1738,6 @@
       return await res.json();
     }
 
-    // メモリ上の配列に現在フォームの内容を反映する
     function applyFormToMemoryArray() {
       const formEntry = getFormEntryData();
       const targetKey = editingOriginalNo !== null ? editingOriginalNo : formEntry.no;
@@ -1762,12 +1758,13 @@
       return formEntry;
     }
 
-    // クリーンな配列コード（imageはimg/XXX.pngパス）を生成
     function buildCleanArrayBlock() {
-      const cleanList = HALL_OF_FAME_DATA.map((item) => ({
-        ...item,
-        image: `img/${item.no}.png`
-      }));
+      const cleanList = [...HALL_OF_FAME_DATA]
+        .sort((a, b) => Number(a.no) - Number(b.no))
+        .map((item) => ({
+          ...item,
+          image: item.image && !item.image.startsWith("data:") ? item.image : `img/${item.no}.png`
+        }));
       const blocks = cleanList.map((item) => formatEntryBlock(item)).join(",\n");
       return `    // === HOF_DATA_START ===\n    const HALL_OF_FAME_DATA = [\n${blocks}\n    ];\n    // === HOF_DATA_END ===`;
     }
@@ -1851,7 +1848,6 @@
       }
     });
 
-    // 手動コピー用ボタン
     document.getElementById("copy-all-array-btn").addEventListener("click", () => {
       applyFormToMemoryArray();
       renderLatestPickup();
@@ -1862,7 +1858,6 @@
       );
     });
 
-    // Escapeキーでモーダルを閉じる
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         if (isAuthModalOpen) closeAuthModal();
@@ -1902,7 +1897,7 @@
     });
 
     // =========================================================================
-    // Canvas演出 1：背景の光の粒子（下から上へ舞い上がる光柱・パーティクル）
+    // Canvas演出 1：背景の光の粒子
     // =========================================================================
     const bgCanvas = document.getElementById("bg-canvas");
     const bgCtx = bgCanvas.getContext("2d");
