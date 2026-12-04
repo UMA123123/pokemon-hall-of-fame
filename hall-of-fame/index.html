@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HALL OF FAME | 視聴者構築縛り 殿堂入りリスト</title>
+
+  <!-- Google Fonts: Cinzel (英語見出し) & Noto Sans JP (日本語) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root {
+      --bg-deep: #050b1e;
+      --bg-royal: #0e1f4d;
+      --gold-light: #fef0b3;
+      --gold-main: #f7d774;
+      --gold-mid: #d4af37;
+      --gold-dark: #9e740b;
+    }
+
+    body {
+      font-family: 'Noto Sans JP', sans-serif;
+      background: radial-gradient(circle at 50% 0%, #152d6e 0%, #0e1f4d 42%, #050b1e 100%);
+      color: #ffffff;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-cinzel {
+      font-family: 'Cinzel', serif;
+    }
+
+    /* ゴールドグラデーション文字 */
+    .text-gold-gradient {
+      background: linear-gradient(180deg, #fff8d6 0%, #f7d774 45%, #d4af37 75%, #b8860b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      filter: drop-shadow(0 2px 10px rgba(212, 175, 55, 0.35));
+    }
+
+    /* 神殿風のガラス＆ゴールドカード */
+    .hof-card {
+      position: relative;
+      background: linear-gradient(160deg, rgba(22, 43, 108, 0.78) 0%, rgba(9, 18, 52, 0.9) 100%);
+      border: 1px solid rgba(247, 215, 116, 0.32);
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(10px);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+      overflow: hidden;
+    }
+
+    .hof-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(247, 215, 116, 0.85);
+      box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.75), 0 0 24px rgba(247, 215, 116, 0.25);
+    }
+
+    /* ホログラム風ゴールドシマーエフェクト */
+    .hof-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -130%;
+      width: 65%;
+      height: 100%;
+      background: linear-gradient(
+        115deg,
+        transparent 0%,
+        rgba(255, 248, 214, 0.05) 35%,
+        rgba(247, 215, 116, 0.28) 50%,
+        rgba(255, 255, 255, 0.35) 55%,
+        rgba(247, 215, 116, 0.1) 65%,
+        transparent 100%
+      );
+      transform: skewX(-20deg);
+      transition: left 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .hof-card:hover::before {
+      left: 165%;
+    }
+
+    /* ピックアップバナーの光沢枠 */
+    .pickup-banner {
+      background: linear-gradient(135deg, rgba(26, 53, 133, 0.85) 0%, rgba(11, 24, 68, 0.95) 60%, rgba(45, 35, 12, 0.85) 100%);
+      border: 1.5px solid rgba(247, 215, 116, 0.65);
+      box-shadow: 0 0 35px rgba(212, 175, 55, 0.2), inset 0 0 25px rgba(247, 215, 116, 0.08);
+    }
+
+    /* 認定証モーダルの豪華な二重枠 */
+    .certificate-frame {
+      background: radial-gradient(circle at 50% 0%, #1a3585 0%, #0b1844 65%, #07102e 100%);
+      border: 2px solid #f7d774;
+      box-shadow: 0 0 50px rgba(247, 215, 116, 0.35), 0 25px 60px rgba(0, 0, 0, 0.85);
+    }
+
+    /* 祝福フラッシュ演出 */
+    #flash-overlay {
+      background: radial-gradient(circle, rgba(255, 252, 230, 0.95) 0%, rgba(247, 215, 116, 0.45) 50%, transparent 100%);
+      opacity: 0;
+      transition: opacity 0.6s ease-out;
+    }
+
+    #flash-overlay.active {
+      opacity: 1;
+      transition: opacity 0.08s ease-in;
+    }
+
+    /* スクロールバーの装飾 */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #060d24;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2b4799;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #d4af37;
+    }
+  </style>
+</head>
+<body class="relative antialiased selection:bg-amber-400/30 selection:text-amber-100">
+
+  <!-- 背景：光の粒子＆光柱 Canvas -->
+  <canvas id="bg-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+  <!-- 祝福フラッシュオーバーレイ -->
+  <div id="flash-overlay" class="fixed inset-0 pointer-events-none z-40"></div>
+
+  <!-- 前面：紙吹雪（Confetti） Canvas -->
+  <canvas id="confetti-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-50"></canvas>
+
+  <!-- 画面右上：祝福演出再生ボタン -->
+  <div class="fixed top-4 right-4 z-30">
+    <button
+      id="celebrate-trigger-btn"
+      type="button"
+      class="flex items-center gap-2 px-4 py-2.5 rounded-full bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-500 text-slate-950 font-bold text-xs sm:text-sm shadow-lg shadow-amber-500/30 hover:scale-105 active:scale-95 transition-transform cursor-pointer border border-yellow-100/70"
+      title="祝福演出を再生"
+    >
+      <span>🎉</span>
+      <span>祝福演出を再生</span>
+    </button>
+  </div>
+
+  <!-- メインコンテンツ -->
+  <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-24">
+
+    <!-- 1. ヘッダー＆ヒーローセクション -->
+    <header class="text-center mb-10 sm:mb-14">
+      <!-- 荘厳な抽象エンブレム（SVG） -->
+      <div class="inline-flex items-center justify-center mb-4">
+        <svg class="w-20 h-20 sm:w-24 sm:h-24 drop-shadow-[0_0_20px_rgba(247,215,116,0.55)]" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="goldGrad" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FFF8D6" />
+              <stop offset="45%" stop-color="#F7D774" />
+              <stop offset="100%" stop-color="#B8860B" />
+            </linearGradient>
+          </defs>
+          <!-- 外周リング -->
+          <circle cx="60" cy="64" r="44" stroke="url(#goldGrad)" stroke-width="2.5" stroke-dasharray="4 3" opacity="0.7" />
+          <circle cx="60" cy="64" r="36" stroke="url(#goldGrad)" stroke-width="3" fill="rgba(13,29,79,0.65)" />
+          <!-- モンスターボール風の抽象ライン -->
+          <path d="M24 64H47" stroke="url(#goldGrad)" stroke-width="3" stroke-linecap="round" />
+          <path d="M73 64H96" stroke="url(#goldGrad)" stroke-width="3" stroke-linecap="round" />
+          <circle cx="60" cy="64" r="11" stroke="url(#goldGrad)" stroke-width="3" fill="#0d1d4f" />
+          <circle cx="60" cy="64" r="5" fill="#FFF8D6" />
+          <!-- 上部の王冠 -->
+          <path d="M44 26L50 14L60 22L70 14L76 26H44Z" fill="url(#goldGrad)" stroke="#FFF8D6" stroke-width="1" stroke-linejoin="round" />
+          <!-- 左右のきらめき星 -->
+          <path d="M16 40L18 45L23 47L18 49L16 54L14 49L9 47L14 45L16 40Z" fill="#FFF8D6" />
+          <path d="M104 40L106 45L111 47L106 49L104 54L102 49L97 47L102 45L104 40Z" fill="#FFF8D6" />
+        </svg>
+      </div>
+
+      <p class="font-cinzel text-xs sm:text-sm tracking-[0.35em] text-amber-200/90 uppercase mb-2">
+        Pokemon Viewer Team Challenge
+      </p>
+      <h1 class="font-cinzel text-4xl sm:text-6xl font-black tracking-wider text-gold-gradient mb-3">
+        HALL OF FAME
+      </h1>
+      <p class="text-lg sm:text-2xl font-bold tracking-widest text-white/95 mb-4">
+        視聴者構築縛り 殿堂入りリスト
+      </p>
+      <p class="max-w-2xl mx-auto text-xs sm:text-sm text-blue-100/80 leading-relaxed mb-6">
+        配信の「視聴者構築縛り」企画にて採用され、見事な活躍を刻んだトレーナーとパーティの栄誉ある記録。<br class="hidden sm:inline" />
+        各カードをクリックすると「殿堂入り認定証」とアーカイブ詳細をご覧いただけます。
+      </p>
+
+      <!-- ヘッダー内：総殿堂入り数＆トレーナー数カウンター -->
+      <div class="inline-flex flex-wrap items-center justify-center gap-4 sm:gap-8 px-6 py-3 rounded-2xl bg-slate-900/60 border border-amber-300/30 backdrop-blur-md shadow-lg">
+        <div class="flex items-baseline gap-2">
+          <span class="text-xs sm:text-sm text-blue-100/80">総殿堂入り数</span>
+          <strong id="header-total-count" class="font-cinzel text-xl sm:text-2xl font-black text-amber-300">0</strong>
+          <span class="text-xs text-blue-200/70">件</span>
+        </div>
+        <div class="w-px h-6 bg-amber-300/25 hidden sm:block"></div>
+        <div class="flex items-baseline gap-2">
+          <span class="text-xs sm:text-sm text-blue-100/80">殿堂入りトレーナー</span>
+          <strong id="header-trainer-count" class="font-cinzel text-xl sm:text-2xl font-black text-amber-300">0</strong>
+          <span class="text-xs text-blue-200/70">名</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- 祝・最新殿堂入りピックアップバナー（JSで自動生成） -->
+    <section id="latest-pickup-section" class="mb-10 sm:mb-12" aria-label="最新の殿堂入り"></section>
+
+    <!-- 2. 検索＆並び替えバー -->
+    <section class="mb-8 rounded-2xl bg-slate-900/60 border border-amber-300/25 p-4 sm:p-5 backdrop-blur-md shadow-xl">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <!-- リアルタイム検索ボックス -->
+        <div class="relative flex-1">
+          <svg class="w-4 h-4 text-amber-300/80 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z" />
+          </svg>
+          <input
+            id="search-input"
+            type="text"
+            placeholder="トレーナー名・構築コンセプト・ポケモン名で検索..."
+            class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-blue-950/80 border border-amber-300/30 text-sm text-white placeholder-blue-200/50 focus:outline-none focus:border-amber-300 focus:ring-2 focus:ring-amber-300/25 transition"
+          />
+        </div>
+
+        <!-- 並び替え切り替えボタン（新しい順 / 古い順） -->
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="text-xs text-blue-200/70 hidden sm:inline">並び替え：</span>
+          <div class="inline-flex rounded-xl bg-blue-950/80 p-1 border border-amber-300/25">
+            <button
+              type="button"
+              id="sort-desc-btn"
+              class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer bg-gradient-to-r from-amber-300 to-amber-500 text-slate-950 shadow"
+            >
+              新しい順
+            </button>
+            <button
+              type="button"
+              id="sort-asc-btn"
+              class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer text-blue-100 hover:text-amber-200"
+            >
+              古い順
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 表示件数ステータス -->
+      <div class="mt-3.5 pt-3 border-t border-white/10 flex items-center justify-between text-xs text-blue-200/70">
+        <span>※ 複数回殿堂入りしたトレーナーには自動で「👑 冠バッジ」が付与されます</span>
+        <span id="filtered-status" class="font-bold text-amber-200/90"></span>
+      </div>
+    </section>
+
+    <!-- 3. 殿堂入りカード一覧（レスポンシブグリッド） -->
+    <main>
+      <div id="hof-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+      <!-- 検索結果ゼロ時のメッセージ -->
+      <div id="empty-state" class="hidden text-center py-16 px-6 rounded-2xl bg-slate-900/50 border border-white/10">
+        <p class="text-lg font-bold text-amber-200 mb-2">該当する殿堂入り記録が見つかりませんでした</p>
+        <p class="text-sm text-blue-200/70">検索キーワードやフィルター条件を変更してお試しください。</p>
+      </div>
+    </main>
+
+    <!-- フッター -->
+    <footer class="mt-16 pt-8 border-t border-amber-300/20 text-center text-xs text-blue-200/60">
+      <p class="font-cinzel tracking-widest text-amber-200/80 mb-1">HALL OF FAME — VIEWER TEAM ARCHIVE</p>
+      <p>※ 本サイトは配信企画用の非公式ファンアーカイブです。</p>
+    </footer>
+  </div>
+
+  <!-- 4. 「殿堂入り認定証」詳細モーダル -->
+  <div
+    id="certificate-modal"
+    class="fixed inset-0 z-40 hidden items-center justify-center p-3 sm:p-6 bg-slate-950/80 backdrop-blur-sm overflow-y-auto"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-trainer-name"
+  >
+    <div id="modal-panel" class="certificate-frame relative w-full max-w-2xl rounded-3xl p-5 sm:p-8 my-auto transform transition-all duration-300 scale-95 opacity-0">
+      <!-- 閉じるボタン -->
+      <button
+        id="modal-close-btn"
+        type="button"
+        class="absolute top-4 right-4 w-10 h-10 rounded-full bg-blue-950/80 border border-amber-300/40 text-amber-200 hover:bg-amber-300 hover:text-slate-950 flex items-center justify-center transition cursor-pointer"
+        aria-label="閉じる"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+
+      <!-- モーダル内コンテンツ（JSで動的描画） -->
+      <div id="modal-content"></div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 殿堂入りデータ管理配列（HALL_OF_FAME_DATA）
+     * -------------------------------------------------------------------------
+     * 【新しい殿堂入りを追加する方法】
+     * 1. 下の { ... }, の1ブロックをコピーして配列の末尾（または先頭）に追加します。
+     * 2. no（通し番号）、trainer（投稿者名）などを書き換えます。
+     * 3. 構築画像を載せたい場合は、HTMLと同じフォルダに「img」フォルダを作り、
+     *    "img/001.png" のようにファイル名を指定してください。
+     *    ※ 空文字 "" のままでも、紋章デザインの綺麗なカードが表示されます。
+     * 4. youtube に配信アーカイブのURLを入れるとボタンが有効になります。
+     *    ※ 空文字 "" の場合は自動で「アーカイブ準備中」表示になります。
+     * =========================================================================
+     */
+    const HALL_OF_FAME_DATA = [
+      {
+        no: "001",
+        date: "2026-10-01",
+        trainer: "たかたか",
+        rule: "視聴者構築縛り",
+        concept: "記念すべき殿堂入り第1号の構築（コンセプトをここに記入）",
+        pokemon: ["ポケモン1", "ポケモン2", "ポケモン3", "ポケモン4", "ポケモン5", "ポケモン6"],
+        rentalId: "",
+        comment: "マスターからの殿堂入りコメントをここに記入してください。",
+        image: "img/001.png",
+        youtube: ""
+      },
+      {
+        no: "002",
+        date: "2026-10-10",
+        trainer: "るりいろは",
+        rule: "視聴者構築縛り",
+        concept: "るりいろはさん1度目の殿堂入り構築（コンセプトをここに記入）",
+        pokemon: ["ポケモン1", "ポケモン2", "ポケモン3", "ポケモン4", "ポケモン5", "ポケモン6"],
+        rentalId: "",
+        comment: "マスターからの殿堂入りコメントをここに記入してください。",
+        image: "img/002.png",
+        youtube: ""
+      },
+      {
+        no: "003",
+        date: "2026-10-18",
+        trainer: "Salt",
+        rule: "視聴者構築縛り",
+        concept: "Saltさんの殿堂入り構築（コンセプトをここに記入）",
+        pokemon: ["ポケモン1", "ポケモン2", "ポケモン3", "ポケモン4", "ポケモン5", "ポケモン6"],
+        rentalId: "",
+        comment: "マスターからの殿堂入りコメントをここに記入してください。",
+        image: "img/003.png",
+        youtube: ""
+      },
+      {
+        no: "004",
+        date: "2026-10-25",
+        trainer: "hoshimi",
+        rule: "視聴者構築縛り",
+        concept: "hoshimiさんの殿堂入り構築（コンセプトをここに記入）",
+        pokemon: ["ポケモン1", "ポケモン2", "ポケモン3", "ポケモン4", "ポケモン5", "ポケモン6"],
+        rentalId: "",
+        comment: "マスターからの殿堂入りコメントをここに記入してください。",
+        image: "img/004.png",
+        youtube: ""
+      },
+      {
+        no: "005",
+        date: "2026-11-02",
+        trainer: "るりいろは",
+        rule: "視聴者構築縛り",
+        concept: "るりいろはさん2度目の殿堂入り・2冠達成構築！（コンセプトをここに記入）",
+        pokemon: ["ポケモン1", "ポケモン2", "ポケモン3", "ポケモン4", "ポケモン5", "ポケモン6"],
+        rentalId: "",
+        comment: "2度目の殿堂入り達成！マスターからのコメントをここに記入してください。",
+        image: "img/005.png",
+        youtube: ""
+      },
+      {
+        no: "006",
+        date: "2026-11-10",
+        trainer: "ウェーニバル信者",
+        rule: "視聴者構築縛り",
+        concept: "ウェーニバル信者さんの殿堂入り構築（コンセプトをここに記入）",
+        pokemon: ["ウェーニバル", "ポケモン2", "ポケモン3", "ポケモン4", "ポケモン5", "ポケモン6"],
+        rentalId: "",
+        comment: "マスターからの殿堂入りコメントをここに記入してください。",
+        image: "img/006.png",
+        youtube: ""
+      },
+      {
+        no: "007",
+        date: "2026-11-18",
+        trainer: "あぶりいくら",
+        rule: "視聴者構築縛り",
+        concept: "あぶりいくらさんの殿堂入り構築（コンセプトをここに記入）",
+        pokemon: ["ポケモン1", "ポケモン2", "ポケモン3", "ポケモン4", "ポケモン5", "ポケモン6"],
+        rentalId: "",
+        comment: "マスターからの殿堂入りコメントをここに記入してください。",
+        image: "img/007.png",
+        youtube: ""
+      },
+      {
+        no: "008",
+        date: "2026-11-26",
+        trainer: "霧嶋トウカ",
+        rule: "視聴者構築縛り",
+        concept: "霧嶋トウカさんの殿堂入り構築（コンセプトをここに記入）",
+        pokemon: ["ポケモン1", "ポケモン2", "ポケモン3", "ポケモン4", "ポケモン5", "ポケモン6"],
+        rentalId: "",
+        comment: "マスターからの殿堂入りコメントをここに記入してください。",
+        image: "img/008.png",
+        youtube: ""
+      },
+      {
+        no: "009",
+        date: "2026-12-04",
+        trainer: "zundamochi",
+        rule: "視聴者構築縛り",
+        concept: "最新殿堂入り！zundamochiさんの構築（コンセプトをここに記入）",
+        pokemon: ["ポケモン1", "ポケモン2", "ポケモン3", "ポケモン4", "ポケモン5", "ポケモン6"],
+        rentalId: "",
+        comment: "最新の殿堂入りおめでとうございます！マスターからのコメントをここに記入してください。",
+        image: "img/009.png",
+        youtube: ""
+      }
+    ];
+
+    // =========================================================================
+    // 状態管理
+    // =========================================================================
+    let currentSort = "desc"; // "desc": 新しい順 / "asc": 古い順
+    let currentQuery = "";
+    let activeModalNo = null;
+
+    // 同じ投稿者の殿堂入り回数（冠数）を自動集計
+    const trainerCrownCounts = HALL_OF_FAME_DATA.reduce((acc, item) => {
+      acc[item.trainer] = (acc[item.trainer] || 0) + 1;
+      return acc;
+    }, {});
+
+    // お祝いカウントの読み込み（localStorage）
+    function getApplauseCount(no) {
+      try {
+        const saved = localStorage.getItem(`hof_applause_${no}`);
+        if (saved !== null) return parseInt(saved, 10);
+      } catch (e) {
+        // iFrame等でlocalStorageが制限される場合のフォールバック
+      }
+      // 初期値としてNoに応じた自然な数値を設定
+      return 12 + parseInt(no, 10) * 3;
+    }
+
+    function incrementApplauseCount(no) {
+      const next = getApplauseCount(no) + 1;
+      try {
+        localStorage.setItem(`hof_applause_${no}`, String(next));
+      } catch (e) {}
+      return next;
+    }
+
+    // =========================================================================
+    // SVGヘルパー（チャンプリボン・王冠・ルールカラー）
+    // =========================================================================
+    function createRibbonSVG(count) {
+      const isMulti = count >= 2;
+      const ribbonColor = isMulti ? "#f7d774" : "#60a5fa";
+      const ribbonStroke = isMulti ? "#fff8d6" : "#dbeafe";
+      const icons = Array.from({ length: Math.min(count, 3) }).map(() => `
+        <svg class="w-4 h-4 inline-block drop-shadow" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="9" r="6" fill="${ribbonColor}" stroke="${ribbonStroke}" stroke-width="1.5"/>
+          <path d="M9 14L7 22L12 19L17 22L15 14" fill="${ribbonColor}" opacity="0.9"/>
+          <circle cx="12" cy="9" r="2.2" fill="#0d1d4f"/>
+        </svg>
+      `).join("");
+
+      if (isMulti) {
+        return `
+          <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-gradient-to-r from-amber-300/25 to-yellow-500/25 border border-amber-300/70 text-amber-200 text-xs font-bold shadow-sm">
+            <span>👑 ${count}冠</span>
+            <span class="flex items-center -space-x-1">${icons}</span>
+          </span>
+        `;
+      }
+
+      return `
+        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-blue-500/20 border border-blue-300/50 text-blue-100 text-xs font-bold">
+          <span>🎗️ 殿堂入り</span>
+          <span class="flex items-center">${icons}</span>
+        </span>
+      `;
+    }
+
+    // ルール名に応じたバッジ配色を返すヘルパー
+    function getRuleBadgeClass(rule) {
+      if (rule.includes("厨ポケ")) {
+        return "bg-rose-500/20 border-rose-300/50 text-rose-200";
+      }
+      if (rule.includes("統一") || rule.includes("タイプ")) {
+        return "bg-emerald-500/20 border-emerald-300/50 text-emerald-200";
+      }
+      if (rule.includes("圏外") || rule.includes("マイナー")) {
+        return "bg-violet-500/20 border-violet-300/50 text-violet-200";
+      }
+      return "bg-amber-400/20 border-amber-300/50 text-amber-200";
+    }
+
+    // 画像読み込みエラー時に表示する紋章フォールバックHTML
+    function getEmblemFallbackHTML(no, isLarge = false) {
+      return `
+        <div class="w-full h-full flex flex-col items-center justify-center relative overflow-hidden bg-gradient-to-br from-[#0e1f4d] via-[#091538] to-[#050b1e] p-4 select-none">
+          <!-- 背景の幾何学紋章 -->
+          <svg class="absolute w-44 h-44 opacity-15 pointer-events-none" viewBox="0 0 120 120" fill="none">
+            <circle cx="60" cy="60" r="52" stroke="#f7d774" stroke-width="1.5" stroke-dasharray="4 4"/>
+            <circle cx="60" cy="60" r="38" stroke="#f7d774" stroke-width="2"/>
+            <path d="M8 60H44M76 60H112" stroke="#f7d774" stroke-width="2"/>
+            <circle cx="60" cy="60" r="14" stroke="#f7d774" stroke-width="2"/>
+          </svg>
+          <!-- 中央エンブレム -->
+          <svg class="${isLarge ? "w-14 h-14 mb-2.5" : "w-11 h-11 mb-2"} drop-shadow-[0_0_12px_rgba(247,215,116,0.45)]" viewBox="0 0 64 64" fill="none">
+            <circle cx="32" cy="34" r="22" stroke="#f7d774" stroke-width="2.2" fill="rgba(14,31,77,0.85)"/>
+            <path d="M10 34H24M40 34H54" stroke="#f7d774" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="32" cy="34" r="7" stroke="#f7d774" stroke-width="2.2" fill="#050b1e"/>
+            <circle cx="32" cy="34" r="2.8" fill="#fef0b3"/>
+            <path d="M23 14L26.5 7L32 11.5L37.5 7L41 14H23Z" fill="#f7d774"/>
+          </svg>
+          <span class="font-cinzel ${isLarge ? "text-base" : "text-xs"} font-black tracking-[0.22em] text-amber-200 drop-shadow">
+            HALL OF FAME No.${no}
+          </span>
+          <span class="text-[10px] text-blue-200/55 mt-1 tracking-wider">
+            PARTY RECORD
+          </span>
+        </div>
+      `;
+    }
+
+    // グローバルエラーハンドラ（画像が存在しない場合に紋章デザインへ自動切替）
+    window.handlePartyImageError = function(imgEl, no, isLarge) {
+      const container = imgEl.parentElement;
+      if (container) {
+        container.innerHTML = getEmblemFallbackHTML(no, isLarge);
+      }
+    };
+
+    // 構築画像エリア（画像パスがあり読み込めれば画像、空またはエラー時は紋章フォールバック）
+    function renderPartyVisual(item, isLarge = false) {
+      const heightClass = isLarge ? "h-56 sm:h-64" : "h-40";
+      if (item.image && item.image.trim() !== "") {
+        return `
+          <div class="relative w-full ${heightClass} rounded-xl overflow-hidden border border-amber-300/30 bg-[#07112e]">
+            <img
+              src="${item.image}"
+              alt="${item.trainer}の構築画像"
+              class="w-full h-full object-cover"
+              onerror="handlePartyImageError(this, '${item.no}', ${isLarge})"
+            />
+          </div>
+        `;
+      }
+      return `
+        <div class="relative w-full ${heightClass} rounded-xl overflow-hidden border border-amber-300/30">
+          ${getEmblemFallbackHTML(item.no, isLarge)}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 画面描画関数
+    // =========================================================================
+    function renderLatestPickup() {
+      const container = document.getElementById("latest-pickup-section");
+      if (!HALL_OF_FAME_DATA.length) return;
+
+      // 通し番号（no）が最大のデータを最新として自動ピックアップ
+      const latest = [...HALL_OF_FAME_DATA].sort((a, b) => Number(b.no) - Number(a.no))[0];
+      const crowns = trainerCrownCounts[latest.trainer] || 1;
+
+      container.innerHTML = `
+        <div
+          id="latest-pickup-card"
+          role="button"
+          tabindex="0"
+          class="pickup-banner relative rounded-2xl p-5 sm:p-6 cursor-pointer transition-transform hover:scale-[1.01] group overflow-hidden"
+        >
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="space-y-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-500 text-slate-950 text-xs font-black tracking-wide shadow">
+                  ✨ 祝・最新殿堂入り
+                </span>
+                <span class="font-cinzel text-xs text-amber-200/90 font-bold">HALL OF FAME No.${latest.no}</span>
+                <span class="text-xs text-blue-200/70">${latest.date}</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <h2 class="text-xl sm:text-2xl font-black text-white group-hover:text-amber-200 transition-colors">
+                  ${latest.trainer}
+                </h2>
+                ${createRibbonSVG(crowns)}
+              </div>
+              <p class="text-sm sm:text-base font-bold text-amber-100/95">
+                「${latest.concept}」
+              </p>
+            </div>
+            <div class="flex items-center gap-3 shrink-0">
+              <span class="px-4 py-2.5 rounded-xl bg-amber-300/15 border border-amber-300/50 text-amber-200 text-xs sm:text-sm font-bold group-hover:bg-amber-300 group-hover:text-slate-950 transition-colors">
+                認定証を見る →
+              </span>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const cardEl = document.getElementById("latest-pickup-card");
+      cardEl.addEventListener("click", () => openCertificateModal(latest.no));
+      cardEl.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openCertificateModal(latest.no);
+        }
+      });
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById("hof-grid");
+      const emptyState = document.getElementById("empty-state");
+      const filteredStatus = document.getElementById("filtered-status");
+
+      // ヘッダーのカウンター更新
+      document.getElementById("header-total-count").textContent = HALL_OF_FAME_DATA.length;
+      document.getElementById("header-trainer-count").textContent = Object.keys(trainerCrownCounts).length;
+
+      const q = currentQuery.trim().toLowerCase();
+      const filtered = HALL_OF_FAME_DATA
+        .filter((item) => {
+          return (
+            q === "" ||
+            item.trainer.toLowerCase().includes(q) ||
+            item.concept.toLowerCase().includes(q) ||
+            item.pokemon.some((p) => p.toLowerCase().includes(q)) ||
+            item.no.includes(q)
+          );
+        })
+        .sort((a, b) => {
+          return currentSort === "desc"
+            ? Number(b.no) - Number(a.no)
+            : Number(a.no) - Number(b.no);
+        });
+
+      filteredStatus.textContent = `${filtered.length} 件を表示中`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = "";
+        emptyState.classList.remove("hidden");
+        return;
+      }
+
+      emptyState.classList.add("hidden");
+
+      grid.innerHTML = filtered.map((item) => {
+        const crowns = trainerCrownCounts[item.trainer] || 1;
+        const pokemonChips = item.pokemon.map((p) => `
+          <span class="px-2 py-0.5 rounded-md bg-blue-950/90 border border-blue-400/25 text-[11px] text-blue-100">
+            ${p}
+          </span>
+        `).join("");
+
+        return `
+          <article
+            data-no="${item.no}"
+            tabindex="0"
+            role="button"
+            class="hof-card rounded-2xl p-5 flex flex-col justify-between cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-300"
+          >
+            <div>
+              <!-- 上部：No. & 日付 -->
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="font-cinzel text-xs font-bold tracking-wider text-amber-300">
+                  HALL OF FAME No.${item.no}
+                </span>
+                <span class="text-xs text-blue-200/70">${item.date}</span>
+              </div>
+
+              <!-- 投稿者名 & チャンプリボン -->
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+                <h3 class="text-lg font-black text-white tracking-wide">${item.trainer}</h3>
+                ${createRibbonSVG(crowns)}
+              </div>
+
+              <!-- 構築画像エリア -->
+              <div class="mb-4">
+                ${renderPartyVisual(item, false)}
+              </div>
+
+              <!-- ルールタグ & コンセプト -->
+              <div class="mb-3">
+                <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold border mb-2 ${getRuleBadgeClass(item.rule)}">
+                  ${item.rule}
+                </span>
+                <p class="text-sm font-bold text-amber-100 leading-snug">
+                  ${item.concept}
+                </p>
+              </div>
+            </div>
+
+            <!-- 使用ポケモン6体チップ -->
+            <div class="pt-3 border-t border-white/10">
+              <div class="flex flex-wrap gap-1.5">
+                ${pokemonChips}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      // カードクリックイベント登録
+      grid.querySelectorAll("article[data-no]").forEach((card) => {
+        const no = card.getAttribute("data-no");
+        card.addEventListener("click", () => openCertificateModal(no));
+        card.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openCertificateModal(no);
+          }
+        });
+      });
+    }
+
+    // =========================================================================
+    // 「殿堂入り認定証」詳細モーダル
+    // =========================================================================
+    const modalEl = document.getElementById("certificate-modal");
+    const modalPanel = document.getElementById("modal-panel");
+    const modalContent = document.getElementById("modal-content");
+
+    function openCertificateModal(no) {
+      const item = HALL_OF_FAME_DATA.find((d) => d.no === no);
+      if (!item) return;
+
+      activeModalNo = no;
+      const crowns = trainerCrownCounts[item.trainer] || 1;
+      const applauseCount = getApplauseCount(no);
+
+      // 光のフラッシュ＆紙吹雪を発動
+      triggerCelebration(false);
+
+      modalContent.innerHTML = `
+        <!-- 認定証ヘッダー -->
+        <div class="text-center border-b border-amber-300/30 pb-5 mb-6">
+          <p class="font-cinzel text-xs sm:text-sm tracking-[0.3em] text-amber-300 font-bold mb-1">
+            CONGRATULATIONS!
+          </p>
+          <h2 class="text-xl sm:text-2xl font-black text-gold-gradient tracking-wider mb-2">
+            でんどういり おめでとう！
+          </h2>
+          <div class="flex items-center justify-center gap-3 text-xs text-blue-200/80">
+            <span class="font-cinzel font-bold text-amber-200">HALL OF FAME No.${item.no}</span>
+            <span>•</span>
+            <span>記録日：${item.date}</span>
+          </div>
+        </div>
+
+        <!-- トレーナー名・リボン・ルール -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <h3 id="modal-trainer-name" class="text-2xl sm:text-3xl font-black text-white">${item.trainer}</h3>
+            ${createRibbonSVG(crowns)}
+          </div>
+          <span class="inline-block px-3 py-1 rounded-full text-xs font-bold border ${getRuleBadgeClass(item.rule)}">
+            ${item.rule}
+          </span>
+        </div>
+
+        <!-- 構築画像エリア（拡大表示） -->
+        <div class="mb-5">
+          ${renderPartyVisual(item, true)}
+        </div>
+
+        <!-- 構築コンセプト＆レンタルID -->
+        <div class="rounded-xl bg-blue-950/70 border border-amber-300/25 p-4 mb-5">
+          <p class="text-[11px] text-amber-300/80 font-bold mb-1">構築コンセプト</p>
+          <p class="text-base font-bold text-white leading-snug">${item.concept}</p>
+          ${
+            item.rentalId && item.rentalId.trim() !== ""
+              ? `<p class="mt-2 pt-2 border-t border-white/10 text-xs text-blue-200/80">レンタルチームID：<span class="font-mono font-bold text-amber-200 tracking-wider">${item.rentalId}</span></p>`
+              : ""
+          }
+        </div>
+
+        <!-- 採用ポケモンタグ -->
+        <div class="mb-5">
+          <p class="text-[11px] text-amber-300/80 font-bold mb-2">採用ポケモン</p>
+          <div class="flex flex-wrap gap-1.5">
+            ${item.pokemon.map((p) => `
+              <span class="px-2.5 py-1 rounded-lg bg-blue-950/90 border border-blue-400/30 text-xs font-medium text-blue-100">
+                ${p}
+              </span>
+            `).join("")}
+          </div>
+        </div>
+
+        <!-- 配信者（マスター）からの一言コメント -->
+        <div class="rounded-2xl bg-gradient-to-br from-amber-400/15 via-blue-950/80 to-blue-950/90 border border-amber-300/45 p-4 sm:p-5 mb-6">
+          <p class="text-xs font-bold text-amber-300 mb-2 flex items-center gap-1.5">
+            <span>💬</span>
+            <span>マスターからの殿堂入りコメント</span>
+          </p>
+          <p class="text-sm text-blue-50 leading-relaxed">
+            ${item.comment}
+          </p>
+        </div>
+
+        <!-- アクションボタン群 -->
+        <div class="flex flex-col sm:flex-row gap-3">
+          ${
+            item.youtube && item.youtube.trim() !== ""
+              ? `
+                <a
+                  href="${item.youtube}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="flex-1 flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white font-bold text-sm shadow-lg shadow-red-600/30 transition cursor-pointer"
+                >
+                  <span>🎥</span>
+                  <span>採用された配信アーカイブを見る</span>
+                </a>
+              `
+              : `
+                <span
+                  class="flex-1 flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-slate-800/80 border border-slate-600/40 text-slate-400 font-bold text-sm cursor-not-allowed select-none"
+                >
+                  <span>🎥</span>
+                  <span>アーカイブ準備中</span>
+                </span>
+              `
+          }
+          <button
+            id="applause-btn"
+            type="button"
+            class="flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-500 hover:brightness-110 active:scale-95 text-slate-950 font-black text-sm shadow-lg shadow-amber-500/30 transition cursor-pointer"
+          >
+            <span>👏</span>
+            <span>殿堂入りをお祝いする</span>
+            <span id="applause-count" class="px-2 py-0.5 rounded-full bg-slate-950/20 font-cinzel text-xs">${applauseCount}</span>
+          </button>
+        </div>
+      `;
+
+      // お祝いボタンのイベント
+      document.getElementById("applause-btn").addEventListener("click", () => {
+        const updated = incrementApplauseCount(no);
+        document.getElementById("applause-count").textContent = updated;
+        spawnConfettiBurst(85);
+      });
+
+      // モーダル表示アニメーション
+      modalEl.classList.remove("hidden");
+      modalEl.classList.add("flex");
+      requestAnimationFrame(() => {
+        modalPanel.classList.remove("scale-95", "opacity-0");
+        modalPanel.classList.add("scale-100", "opacity-100");
+      });
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeCertificateModal() {
+      modalPanel.classList.remove("scale-100", "opacity-100");
+      modalPanel.classList.add("scale-95", "opacity-0");
+      setTimeout(() => {
+        modalEl.classList.add("hidden");
+        modalEl.classList.remove("flex");
+        document.body.style.overflow = "";
+        activeModalNo = null;
+      }, 220);
+    }
+
+    document.getElementById("modal-close-btn").addEventListener("click", closeCertificateModal);
+    modalEl.addEventListener("click", (e) => {
+      if (e.target === modalEl) closeCertificateModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && activeModalNo !== null) closeCertificateModal();
+    });
+
+    // =========================================================================
+    // 並び替え＆検索イベント
+    // =========================================================================
+    const sortDescBtn = document.getElementById("sort-desc-btn");
+    const sortAscBtn = document.getElementById("sort-asc-btn");
+
+    function updateSortButtons() {
+      const activeClass = "px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer bg-gradient-to-r from-amber-300 to-amber-500 text-slate-950 shadow";
+      const inactiveClass = "px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer text-blue-100 hover:text-amber-200";
+      sortDescBtn.className = currentSort === "desc" ? activeClass : inactiveClass;
+      sortAscBtn.className = currentSort === "asc" ? activeClass : inactiveClass;
+    }
+
+    sortDescBtn.addEventListener("click", () => {
+      currentSort = "desc";
+      updateSortButtons();
+      renderGrid();
+    });
+
+    sortAscBtn.addEventListener("click", () => {
+      currentSort = "asc";
+      updateSortButtons();
+      renderGrid();
+    });
+
+    document.getElementById("search-input").addEventListener("input", (e) => {
+      currentQuery = e.target.value;
+      renderGrid();
+    });
+
+    // =========================================================================
+    // Canvas演出 1：背景の光の粒子（下から上へ舞い上がる光柱・パーティクル）
+    // =========================================================================
+    const bgCanvas = document.getElementById("bg-canvas");
+    const bgCtx = bgCanvas.getContext("2d");
+    let bgParticles = [];
+
+    function resizeCanvases() {
+      bgCanvas.width = window.innerWidth;
+      bgCanvas.height = window.innerHeight;
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+
+    function initBgParticles() {
+      const count = Math.min(75, Math.floor(window.innerWidth / 18));
+      const colors = ["rgba(247, 215, 116, ", "rgba(255, 255, 255, ", "rgba(125, 211, 252, "];
+      bgParticles = Array.from({ length: count }).map(() => ({
+        x: Math.random() * bgCanvas.width,
+        y: Math.random() * bgCanvas.height,
+        r: Math.random() * 2.4 + 0.8,
+        vy: -(Math.random() * 0.65 + 0.25),
+        vx: (Math.random() - 0.5) * 0.25,
+        alpha: Math.random() * 0.6 + 0.2,
+        colorBase: colors[Math.floor(Math.random() * colors.length)],
+        twinkle: Math.random() * Math.PI * 2
+      }));
+    }
+
+    function animateBg() {
+      bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+
+      // 微かな縦の光柱（神殿の光の演出）
+      const pillarGrad = bgCtx.createLinearGradient(0, 0, 0, bgCanvas.height);
+      pillarGrad.addColorStop(0, "rgba(247, 215, 116, 0.08)");
+      pillarGrad.addColorStop(0.5, "rgba(96, 165, 250, 0.04)");
+      pillarGrad.addColorStop(1, "rgba(7, 15, 43, 0)");
+      bgCtx.fillStyle = pillarGrad;
+      bgCtx.fillRect(bgCanvas.width * 0.35, 0, bgCanvas.width * 0.3, bgCanvas.height);
+
+      for (const p of bgParticles) {
+        p.y += p.vy;
+        p.x += p.vx;
+        p.twinkle += 0.03;
+        if (p.y < -10) {
+          p.y = bgCanvas.height + 10;
+          p.x = Math.random() * bgCanvas.width;
+        }
+        const currentAlpha = Math.max(0.08, p.alpha + Math.sin(p.twinkle) * 0.2);
+        bgCtx.beginPath();
+        bgCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        bgCtx.fillStyle = `${p.colorBase}${currentAlpha})`;
+        bgCtx.fill();
+      }
+
+      requestAnimationFrame(animateBg);
+    }
+
+    // =========================================================================
+    // Canvas演出 2：紙吹雪（Confetti）＆光のフラッシュ
+    // =========================================================================
+    const confettiCanvas = document.getElementById("confetti-canvas");
+    const confettiCtx = confettiCanvas.getContext("2d");
+    const flashOverlay = document.getElementById("flash-overlay");
+    let confettiPieces = [];
+
+    function spawnConfettiBurst(amount = 110) {
+      const palette = ["#f7d774", "#fff8d6", "#d4af37", "#60a5fa", "#f472b6", "#34d399", "#ffffff"];
+      for (let i = 0; i < amount; i++) {
+        confettiPieces.push({
+          x: Math.random() * confettiCanvas.width,
+          y: -20 - Math.random() * 140,
+          w: Math.random() * 8 + 5,
+          h: Math.random() * 5 + 3,
+          vx: (Math.random() - 0.5) * 4.5,
+          vy: Math.random() * 3.5 + 2.2,
+          rot: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 10,
+          color: palette[Math.floor(Math.random() * palette.length)],
+          alpha: 1
+        });
+      }
+    }
+
+    function animateConfetti() {
+      confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+
+      for (let i = confettiPieces.length - 1; i >= 0; i--) {
+        const c = confettiPieces[i];
+        c.x += c.vx;
+        c.y += c.vy;
+        c.vy += 0.04; // 緩やかな重力
+        c.rot += c.vRot;
+
+        if (c.y > confettiCanvas.height - 80) {
+          c.alpha -= 0.025;
+        }
+
+        if (c.alpha <= 0 || c.y > confettiCanvas.height + 40) {
+          confettiPieces.splice(i, 1);
+          continue;
+        }
+
+        confettiCtx.save();
+        confettiCtx.translate(c.x, c.y);
+        confettiCtx.rotate((c.rot * Math.PI) / 180);
+        confettiCtx.globalAlpha = Math.max(0, c.alpha);
+        confettiCtx.fillStyle = c.color;
+        confettiCtx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+        confettiCtx.restore();
+      }
+
+      requestAnimationFrame(animateConfetti);
+    }
+
+    function triggerCelebration(withFlash = true) {
+      if (withFlash) {
+        flashOverlay.classList.add("active");
+        setTimeout(() => flashOverlay.classList.remove("active"), 180);
+      }
+      spawnConfettiBurst(120);
+    }
+
+    document.getElementById("celebrate-trigger-btn").addEventListener("click", () => {
+      triggerCelebration(true);
+    });
+
+    // =========================================================================
+    // 初期化
+    // =========================================================================
+    window.addEventListener("resize", () => {
+      resizeCanvases();
+      initBgParticles();
+    });
+
+    window.addEventListener("load", () => {
+      resizeCanvases();
+      initBgParticles();
+      animateBg();
+      animateConfetti();
+
+      renderLatestPickup();
+      renderGrid();
+
+      // 初回表示時の祝福演出
+      setTimeout(() => spawnConfettiBurst(95), 350);
+    });
+  </script>
+</body>
+</html>
