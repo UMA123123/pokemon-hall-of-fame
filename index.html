@@ -705,7 +705,7 @@
         rentalId: "",
         comment: "最新の殿堂入りおめでとうございます！マスターからのコメントをここに記入してください。",
         image: "img/010.png",
-        youtube: "https://www.youtube.com/watch?v=cFr4TXKlUnA&t=1400s"
+        youtube: ""
       }
     ];
     // === HOF_DATA_END ===
@@ -720,6 +720,7 @@
     let isAuthModalOpen = false;
     let editingOriginalNo = null;
     let pastedImageDataUrl = "";
+    let isImageCleared = false;
     let isMasterMode = false;
     let isPublishing = false;
 
@@ -727,11 +728,10 @@
     const MASTER_SESSION_KEY = "hof_master_unlocked_v1";
     const LOCAL_BACKUP_KEY = "hof_local_backup_v2";
     const GH_CONFIG_KEY = "hof_gh_config_v1";
-    const BACKUP_TTL_MS = 3 * 60 * 1000; // 3分経過後は自動的にGitHubの本番データを正とする
+    const BACKUP_TTL_MS = 3 * 60 * 1000;
 
     function loadMergedData() {
       try {
-        // 旧バージョンの残存バックアップを削除
         localStorage.removeItem("hof_local_backup_v1");
 
         const raw = localStorage.getItem(LOCAL_BACKUP_KEY);
@@ -1000,8 +1000,8 @@
           <svg class="absolute w-44 h-44 opacity-15 pointer-events-none" viewBox="0 0 120 120" fill="none">
             <circle cx="60" cy="60" r="52" stroke="#f7d774" stroke-width="1.5" stroke-dasharray="4 4"/>
             <circle cx="60" cy="60" r="38" stroke="#f7d744" stroke-width="2"/>
-            <path d="M8 60H44M76 60H112" stroke="#f7d774" stroke-width="2"/>
-            <circle cx="60" cy="60" r="14" stroke="#f7d774" stroke-width="2"/>
+            <path d="M8 60H44M76 60H112" stroke="#f7d744" stroke-width="2"/>
+            <circle cx="60" cy="60" r="14" stroke="#f7d744" stroke-width="2"/>
           </svg>
           <svg class="${isLarge ? "w-14 h-14 mb-2.5" : "w-11 h-11 mb-2"} drop-shadow-[0_0_12px_rgba(247,215,116,0.45)]" viewBox="0 0 64 64" fill="none">
             <circle cx="32" cy="34" r="22" stroke="#f7d774" stroke-width="2.2" fill="rgba(14,31,77,0.85)"/>
@@ -1549,7 +1549,7 @@
         concept: adminConceptInput.value.trim() || `${trainer}さんの殿堂入り構築`,
         rentalId: adminRentalInput.value.trim(),
         comment: adminCommentInput.value.trim() || "殿堂入りおめでとうございます！",
-        image: `img/${no}.png`,
+        image: isImageCleared ? "" : `img/${no}.png`,
         youtube: youtubeVal
       };
     }
@@ -1569,6 +1569,7 @@
           const ctx = canvas.getContext("2d");
           ctx.drawImage(img, 0, 0);
           pastedImageDataUrl = canvas.toDataURL("image/png");
+          isImageCleared = false;
 
           pastePreviewImg.src = pastedImageDataUrl;
           pastePreviewImg.classList.remove("hidden");
@@ -1585,6 +1586,7 @@
       isAdminModalOpen = true;
       editingOriginalNo = targetNo;
       pastedImageDataUrl = "";
+      isImageCleared = false;
       pasteFileInput.value = "";
       pasteStatusText.textContent = "※ 本番保存を押すと画像も自動でアップロードされます";
 
@@ -1603,7 +1605,7 @@
           adminRentalInput.value = existing.rentalId || "";
           adminYoutubeInput.value = existing.youtube || "";
 
-          if (existing.image) {
+          if (existing.image && existing.image.trim() !== "") {
             pastePreviewImg.src = existing.image;
             pastePreviewImg.classList.remove("hidden");
             pastePlaceholder.classList.add("hidden");
@@ -1612,6 +1614,7 @@
               pastePlaceholder.classList.remove("hidden");
             };
           } else {
+            pastePreviewImg.src = "";
             pastePreviewImg.classList.add("hidden");
             pastePlaceholder.classList.remove("hidden");
           }
@@ -1690,11 +1693,13 @@
 
     document.getElementById("clear-img-btn").addEventListener("click", () => {
       pastedImageDataUrl = "";
+      isImageCleared = true;
       pastePreviewImg.src = "";
       pastePreviewImg.classList.add("hidden");
       pastePlaceholder.classList.remove("hidden");
       pasteFileInput.value = "";
-      pasteStatusText.textContent = "画像をクリアしました";
+      pasteStatusText.textContent = "画像をクリアしました（本番保存すると紋章表示になります）";
+      showToast("🗑️ 画像をクリアしました（本番保存を押すと確定します）");
     });
 
     // GitHub API ヘルパー（キャッシュ完全無効化）
@@ -1743,9 +1748,13 @@
       const targetKey = editingOriginalNo !== null ? editingOriginalNo : formEntry.no;
       const idx = HALL_OF_FAME_DATA.findIndex((d) => d.no === targetKey);
 
+      const resolvedImage = isImageCleared
+        ? ""
+        : (pastedImageDataUrl || (idx >= 0 ? HALL_OF_FAME_DATA[idx].image : formEntry.image));
+
       const previewEntry = {
         ...formEntry,
-        image: pastedImageDataUrl || (idx >= 0 ? HALL_OF_FAME_DATA[idx].image : formEntry.image)
+        image: resolvedImage
       };
 
       if (idx >= 0) {
@@ -1763,7 +1772,7 @@
         .sort((a, b) => Number(a.no) - Number(b.no))
         .map((item) => ({
           ...item,
-          image: item.image && !item.image.startsWith("data:") ? item.image : `img/${item.no}.png`
+          image: item.image && item.image.startsWith("data:") ? `img/${item.no}.png` : (item.image || "")
         }));
       const blocks = cleanList.map((item) => formatEntryBlock(item)).join(",\n");
       return `    // === HOF_DATA_START ===\n    const HALL_OF_FAME_DATA = [\n${blocks}\n    ];\n    // === HOF_DATA_END ===`;
@@ -1792,7 +1801,7 @@
         const savedEntry = applyFormToMemoryArray();
 
         // 1. 新しいスクショ画像が貼り付けられていれば img/XXX.png をアップロード
-        if (pastedImageDataUrl && pastedImageDataUrl.startsWith("data:image/")) {
+        if (!isImageCleared && pastedImageDataUrl && pastedImageDataUrl.startsWith("data:image/")) {
           publishGithubLabel.textContent = `⏳ スクショ画像（img/${savedEntry.no}.png）をアップロード中...`;
           const imgPath = `img/${savedEntry.no}.png`;
           const base64Img = pastedImageDataUrl.split(",")[1];
