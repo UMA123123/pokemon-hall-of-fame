@@ -144,11 +144,47 @@
   <!-- トースト通知（alertの代わり） -->
   <div
     id="toast-banner"
-    class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-full bg-slate-900/95 border border-amber-300/80 text-amber-100 text-xs sm:text-sm font-bold shadow-2xl opacity-0 pointer-events-none transition-all duration-300 translate-y-3"
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-full bg-slate-900/95 border border-amber-300/80 text-amber-100 text-xs sm:text-sm font-bold shadow-2xl opacity-0 pointer-events-none transition-all duration-300 translate-y-3 whitespace-nowrap max-w-[92vw] truncate"
   ></div>
 
+  <!-- マスターモード稼働中バー（認証解除時のみ表示） -->
+  <div
+    id="master-toolbar"
+    class="hidden sticky top-0 z-30 bg-gradient-to-r from-amber-950/95 via-slate-900/95 to-amber-950/95 border-b border-amber-400/60 backdrop-blur-md px-4 py-2.5 shadow-lg"
+  >
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-amber-200">
+        <span>👑</span>
+        <span>マスターモード稼働中（全カードの再編集が可能です）</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button
+          id="master-new-entry-btn"
+          type="button"
+          class="px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-emerald-400 to-teal-500 hover:brightness-110 text-slate-950 font-black text-xs shadow transition cursor-pointer"
+        >
+          ＋ 新規殿堂入りを追加
+        </button>
+        <button
+          id="master-copy-all-top-btn"
+          type="button"
+          class="px-3.5 py-1.5 rounded-lg bg-amber-300/20 border border-amber-300/60 hover:bg-amber-300 hover:text-slate-950 text-amber-200 font-bold text-xs transition cursor-pointer"
+        >
+          📦 全データ配列をコピー
+        </button>
+        <button
+          id="master-logout-btn"
+          type="button"
+          class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition cursor-pointer"
+        >
+          🔒 ロック
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- 画面右上：祝福演出再生ボタン -->
-  <div class="fixed top-4 right-4 z-30">
+  <div id="celebrate-btn-wrapper" class="fixed top-4 right-4 z-30 transition-all">
     <button
       id="celebrate-trigger-btn"
       type="button"
@@ -175,17 +211,13 @@
               <stop offset="100%" stop-color="#B8860B" />
             </linearGradient>
           </defs>
-          <!-- 外周リング -->
           <circle cx="60" cy="64" r="44" stroke="url(#goldGrad)" stroke-width="2.5" stroke-dasharray="4 3" opacity="0.7" />
           <circle cx="60" cy="64" r="36" stroke="url(#goldGrad)" stroke-width="3" fill="rgba(13,29,79,0.65)" />
-          <!-- モンスターボール風の抽象ライン -->
           <path d="M24 64H47" stroke="url(#goldGrad)" stroke-width="3" stroke-linecap="round" />
           <path d="M73 64H96" stroke="url(#goldGrad)" stroke-width="3" stroke-linecap="round" />
           <circle cx="60" cy="64" r="11" stroke="url(#goldGrad)" stroke-width="3" fill="#0d1d4f" />
           <circle cx="60" cy="64" r="5" fill="#FFF8D6" />
-          <!-- 上部の王冠 -->
           <path d="M44 26L50 14L60 22L70 14L76 26H44Z" fill="url(#goldGrad)" stroke="#FFF8D6" stroke-width="1" stroke-linejoin="round" />
-          <!-- 左右のきらめき星 -->
           <path d="M16 40L18 45L23 47L18 49L16 54L14 49L9 47L14 45L16 40Z" fill="#FFF8D6" />
           <path d="M104 40L106 45L111 47L106 49L104 54L102 49L97 47L102 45L104 40Z" fill="#FFF8D6" />
         </svg>
@@ -288,12 +320,12 @@
       </div>
       <div>
         <button
-          id="open-admin-btn"
+          id="open-master-trigger-btn"
           type="button"
-          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-slate-900/80 border border-amber-300/25 text-[11px] text-amber-200/75 hover:text-amber-200 hover:border-amber-300/60 transition cursor-pointer"
+          class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-900/60 border border-white/10 text-[11px] text-blue-200/45 hover:text-amber-200 hover:border-amber-300/40 transition cursor-pointer"
         >
           <span>🔒</span>
-          <span>マスター用：スクショ貼り付け＆データ作成</span>
+          <span id="footer-master-label">Master</span>
         </button>
       </div>
     </footer>
@@ -325,7 +357,64 @@
     </div>
   </div>
 
-  <!-- 5. 「マスター用：スクショ貼り付け＆データ作成」モーダル -->
+  <!-- 5. 「マスター合言葉認証」モーダル -->
+  <div
+    id="master-auth-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="auth-modal-title"
+  >
+    <div class="relative w-full max-w-md rounded-3xl bg-gradient-to-b from-[#132863] to-[#081233] border-2 border-amber-300/70 shadow-2xl p-6 sm:p-7">
+      <button
+        id="auth-close-btn"
+        type="button"
+        class="absolute top-4 right-4 w-9 h-9 rounded-full bg-blue-950/90 border border-amber-300/40 text-amber-200 hover:bg-amber-300 hover:text-slate-950 flex items-center justify-center transition cursor-pointer"
+        aria-label="閉じる"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+
+      <div class="text-center mb-5">
+        <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-amber-300/15 border border-amber-300/50 text-2xl mb-2">
+          🔐
+        </div>
+        <h2 id="auth-modal-title" class="text-lg sm:text-xl font-black text-white">
+          マスター認証
+        </h2>
+        <p id="auth-modal-desc" class="text-xs text-blue-200/80 mt-1 leading-relaxed"></p>
+      </div>
+
+      <form id="master-auth-form" class="space-y-4">
+        <div>
+          <label for="master-pass-input" class="block text-xs font-bold text-amber-200 mb-1.5">
+            マスター合言葉
+          </label>
+          <input
+            id="master-pass-input"
+            type="password"
+            required
+            autocomplete="off"
+            placeholder="合言葉を入力..."
+            class="w-full px-4 py-2.5 rounded-xl bg-blue-950/90 border border-amber-300/40 text-sm text-white placeholder-blue-200/40 focus:outline-none focus:border-amber-300 focus:ring-2 focus:ring-amber-300/25"
+          />
+          <p id="auth-error-msg" class="hidden text-xs text-rose-400 font-bold mt-1.5"></p>
+        </div>
+
+        <button
+          type="submit"
+          id="auth-submit-btn"
+          class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-500 hover:brightness-110 text-slate-950 font-black text-sm shadow-lg transition cursor-pointer"
+        >
+          ロックを解除する
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 6. 「マスター用：新規作成＆再編集」モーダル -->
   <div
     id="admin-modal"
     class="fixed inset-0 z-40 hidden items-center justify-center p-3 sm:p-6 bg-slate-950/85 backdrop-blur-md overflow-y-auto"
@@ -347,7 +436,7 @@
       </button>
 
       <div class="mb-5">
-        <span class="inline-block px-3 py-0.5 rounded-full bg-amber-300/20 border border-amber-300/50 text-amber-200 text-xs font-bold mb-1.5">
+        <span id="admin-mode-badge" class="inline-block px-3 py-0.5 rounded-full bg-amber-300/20 border border-amber-300/50 text-amber-200 text-xs font-bold mb-1.5">
           MASTER TOOL
         </span>
         <h2 id="admin-modal-title" class="text-xl sm:text-2xl font-black text-white">
@@ -453,20 +542,27 @@
           <label for="generated-code-box" class="text-xs font-bold text-amber-200">
             ② GitHubの <code class="text-white">HALL_OF_FAME_DATA</code> に貼り付けるコード
           </label>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
             <button
               id="preview-add-btn"
               type="button"
               class="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition cursor-pointer"
             >
-              👀 サイトに仮追加してプレビュー
+              👀 画面に仮反映する
             </button>
             <button
-              id="copy-code-btn"
+              id="copy-single-btn"
+              type="button"
+              class="px-3.5 py-1.5 rounded-lg bg-slate-800 border border-amber-300/40 hover:bg-slate-700 text-amber-200 text-xs font-bold transition cursor-pointer"
+            >
+              📋 この1件だけコピー
+            </button>
+            <button
+              id="copy-all-array-btn"
               type="button"
               class="px-4 py-1.5 rounded-lg bg-gradient-to-r from-amber-300 to-amber-500 hover:brightness-110 text-slate-950 text-xs font-black shadow transition cursor-pointer"
             >
-              📋 コードをコピー
+              📦 全データ配列をコピー（再編集用）
             </button>
           </div>
         </div>
@@ -485,10 +581,11 @@
      * =========================================================================
      * 殿堂入りデータ管理配列（HALL_OF_FAME_DATA）
      * -------------------------------------------------------------------------
-     * 【新しい殿堂入りを追加する方法】
-     * 1. サイト下部の「🔒 マスター用：スクショ貼り付け＆データ作成」から
-     *    スクショ保存＆コードコピーができます。
-     * 2. コピーした { ... }, の1ブロックを下の配列の末尾に貼り付けてください。
+     * 【データの追加・再編集方法】
+     * 1. サイト一番下の「🔒 Master」から合言葉を入力してマスターモードに入ります。
+     * 2. 各カードの「✏️ 再編集」または上部の「＋ 新規殿堂入りを追加」から編集します。
+     * 3. 「📦 全データ配列をコピー（再編集用）」を押し、下の const HALL_OF_FAME_DATA = [ ... ];
+     *    の部分を丸ごと貼り替えてGitHubで保存すれば反映されます。
      * =========================================================================
      */
     const HALL_OF_FAME_DATA = [
@@ -600,7 +697,13 @@
     let currentQuery = "";
     let activeModalNo = null;
     let isAdminModalOpen = false;
+    let isAuthModalOpen = false;
+    let editingOriginalNo = null; // 再編集中の元のNo.（新規時はnull）
     let pastedImageDataUrl = "";
+    let isMasterMode = false;
+
+    const MASTER_PASS_STORAGE_KEY = "hof_master_passcode_v1";
+    const MASTER_SESSION_KEY = "hof_master_unlocked_v1";
 
     // トースト通知表示
     let toastTimer = null;
@@ -613,7 +716,25 @@
       toastTimer = setTimeout(() => {
         toast.classList.add("opacity-0", "translate-y-3");
         toast.classList.remove("opacity-100", "translate-y-0");
-      }, 2800);
+      }, 3000);
+    }
+
+    // クリップボードへテキストをコピー（iFrameでも確実に動くexecCommand方式）
+    function copyTextToClipboard(text, successMessage) {
+      const tempArea = document.createElement("textarea");
+      tempArea.value = text;
+      tempArea.style.position = "fixed";
+      tempArea.style.left = "-9999px";
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      tempArea.setSelectionRange(0, 99999);
+      try {
+        document.execCommand("copy");
+        showToast(successMessage);
+      } catch (err) {
+        showToast("⚠️ コピーに失敗しました。手動で選択してコピーしてください");
+      }
+      document.body.removeChild(tempArea);
     }
 
     // 同じ投稿者の殿堂入り回数（冠数）を自動集計
@@ -640,6 +761,133 @@
       } catch (e) {}
       return next;
     }
+
+    // =========================================================================
+    // マスター認証＆ロック状態管理
+    // =========================================================================
+    const masterToolbar = document.getElementById("master-toolbar");
+    const celebrateBtnWrapper = document.getElementById("celebrate-btn-wrapper");
+    const footerMasterLabel = document.getElementById("footer-master-label");
+    const authModal = document.getElementById("master-auth-modal");
+    const authModalTitle = document.getElementById("auth-modal-title");
+    const authModalDesc = document.getElementById("auth-modal-desc");
+    const authSubmitBtn = document.getElementById("auth-submit-btn");
+    const masterPassInput = document.getElementById("master-pass-input");
+    const authErrorMsg = document.getElementById("auth-error-msg");
+
+    function getSavedMasterPasscode() {
+      try {
+        return localStorage.getItem(MASTER_PASS_STORAGE_KEY);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function setMasterMode(enabled) {
+      isMasterMode = enabled;
+      try {
+        if (enabled) {
+          sessionStorage.setItem(MASTER_SESSION_KEY, "1");
+        } else {
+          sessionStorage.removeItem(MASTER_SESSION_KEY);
+        }
+      } catch (e) {}
+
+      if (enabled) {
+        masterToolbar.classList.remove("hidden");
+        celebrateBtnWrapper.classList.remove("top-4");
+        celebrateBtnWrapper.classList.add("top-16");
+        footerMasterLabel.textContent = "Master Mode ON";
+      } else {
+        masterToolbar.classList.add("hidden");
+        celebrateBtnWrapper.classList.remove("top-16");
+        celebrateBtnWrapper.classList.add("top-4");
+        footerMasterLabel.textContent = "Master";
+      }
+
+      renderLatestPickup();
+      renderGrid();
+    }
+
+    function openAuthModal() {
+      const savedPass = getSavedMasterPasscode();
+      authErrorMsg.classList.add("hidden");
+      masterPassInput.value = "";
+
+      if (!savedPass) {
+        authModalTitle.textContent = "マスター合言葉を新規設定";
+        authModalDesc.textContent = "あなた専用の合言葉を設定してください。次回以降この合言葉でカードの再編集ロックを解除できます。";
+        authSubmitBtn.textContent = "合言葉を登録してロック解除";
+      } else {
+        authModalTitle.textContent = "マスター認証";
+        authModalDesc.textContent = "設定済みのマスター合言葉を入力してください。";
+        authSubmitBtn.textContent = "ロックを解除する";
+      }
+
+      isAuthModalOpen = true;
+      authModal.classList.remove("hidden");
+      authModal.classList.add("flex");
+      setTimeout(() => masterPassInput.focus(), 50);
+    }
+
+    function closeAuthModal() {
+      isAuthModalOpen = false;
+      authModal.classList.add("hidden");
+      authModal.classList.remove("flex");
+    }
+
+    document.getElementById("open-master-trigger-btn").addEventListener("click", () => {
+      if (isMasterMode) {
+        openAdminModal(null);
+      } else {
+        openAuthModal();
+      }
+    });
+
+    document.getElementById("auth-close-btn").addEventListener("click", closeAuthModal);
+    authModal.addEventListener("click", (e) => {
+      if (e.target === authModal) closeAuthModal();
+    });
+
+    document.getElementById("master-auth-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const entered = masterPassInput.value.trim();
+      if (!entered) return;
+
+      const savedPass = getSavedMasterPasscode();
+      if (!savedPass) {
+        try {
+          localStorage.setItem(MASTER_PASS_STORAGE_KEY, entered);
+        } catch (err) {}
+        closeAuthModal();
+        setMasterMode(true);
+        showToast("👑 マスター合言葉を登録し、編集ロックを解除しました！");
+      } else if (entered === savedPass) {
+        closeAuthModal();
+        setMasterMode(true);
+        showToast("👑 マスター認証完了！全カードの再編集が可能です");
+      } else {
+        authErrorMsg.textContent = "合言葉が一致しません。もう一度入力してください。";
+        authErrorMsg.classList.remove("hidden");
+        masterPassInput.select();
+      }
+    });
+
+    document.getElementById("master-logout-btn").addEventListener("click", () => {
+      setMasterMode(false);
+      showToast("🔒 マスターモードをロックしました");
+    });
+
+    document.getElementById("master-new-entry-btn").addEventListener("click", () => {
+      openAdminModal(null);
+    });
+
+    document.getElementById("master-copy-all-top-btn").addEventListener("click", () => {
+      copyTextToClipboard(
+        buildFullArrayCode(),
+        "📦 全データ配列をコピーしました！GitHubの HALL_OF_FAME_DATA を丸ごと置き換えてください"
+      );
+    });
 
     // =========================================================================
     // SVGヘルパー（チャンプリボン・王冠・ルールカラー）
@@ -694,7 +942,7 @@
             <circle cx="60" cy="60" r="52" stroke="#f7d774" stroke-width="1.5" stroke-dasharray="4 4"/>
             <circle cx="60" cy="60" r="38" stroke="#f7d774" stroke-width="2"/>
             <path d="M8 60H44M76 60H112" stroke="#f7d774" stroke-width="2"/>
-            <circle cx="60" cy="60" r="14" stroke="#f7d774" stroke-width="2"/>
+            <circle cx="60" cy="60" r="14" stroke="#f7d744" stroke-width="2"/>
           </svg>
           <svg class="${isLarge ? "w-14 h-14 mb-2.5" : "w-11 h-11 mb-2"} drop-shadow-[0_0_12px_rgba(247,215,116,0.45)]" viewBox="0 0 64 64" fill="none">
             <circle cx="32" cy="34" r="22" stroke="#f7d774" stroke-width="2.2" fill="rgba(14,31,77,0.85)"/>
@@ -778,7 +1026,20 @@
                 「${latest.concept}」
               </p>
             </div>
-            <div class="flex items-center gap-3 shrink-0">
+            <div class="flex items-center gap-2.5 shrink-0">
+              ${
+                isMasterMode
+                  ? `
+                    <button
+                      type="button"
+                      data-edit-no="${latest.no}"
+                      class="master-edit-btn px-3.5 py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-300/60 text-emerald-200 hover:bg-emerald-400 hover:text-slate-950 text-xs sm:text-sm font-black transition cursor-pointer z-10"
+                    >
+                      ✏️ 再編集
+                    </button>
+                  `
+                  : ""
+              }
               <span class="px-4 py-2.5 rounded-xl bg-amber-300/15 border border-amber-300/50 text-amber-200 text-xs sm:text-sm font-bold group-hover:bg-amber-300 group-hover:text-slate-950 transition-colors">
                 認定証を見る →
               </span>
@@ -788,13 +1049,24 @@
       `;
 
       const cardEl = document.getElementById("latest-pickup-card");
-      cardEl.addEventListener("click", () => openCertificateModal(latest.no));
+      cardEl.addEventListener("click", (e) => {
+        if (e.target.closest(".master-edit-btn")) return;
+        openCertificateModal(latest.no);
+      });
       cardEl.addEventListener("keydown", (e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
           openCertificateModal(latest.no);
         }
       });
+
+      const editBtn = container.querySelector(".master-edit-btn");
+      if (editBtn) {
+        editBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          openAdminModal(latest.no);
+        });
+      }
     }
 
     function renderGrid() {
@@ -844,12 +1116,27 @@
             class="hof-card rounded-2xl p-5 flex flex-col justify-between cursor-pointer focus:outline-none focus:ring-2 focus:ring-amber-300"
           >
             <div>
-              <!-- 上部：No. & 日付 -->
+              <!-- 上部：No. & 日付（マスターモード時は再編集ボタン付き） -->
               <div class="flex items-center justify-between gap-2 mb-3">
                 <span class="font-cinzel text-xs font-bold tracking-wider text-amber-300">
                   HALL OF FAME No.${item.no}
                 </span>
-                <span class="text-xs text-blue-200/70">${item.date}</span>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs text-blue-200/70">${item.date}</span>
+                  ${
+                    isMasterMode
+                      ? `
+                        <button
+                          type="button"
+                          data-edit-no="${item.no}"
+                          class="master-edit-btn px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-300/60 text-emerald-200 hover:bg-emerald-400 hover:text-slate-950 text-[11px] font-black transition cursor-pointer z-30"
+                        >
+                          ✏️ 再編集
+                        </button>
+                      `
+                      : ""
+                  }
+                </div>
               </div>
 
               <!-- 投稿者名 & チャンプリボン -->
@@ -883,14 +1170,27 @@
         `;
       }).join("");
 
+      // カードクリックイベント登録
       grid.querySelectorAll("article[data-no]").forEach((card) => {
         const no = card.getAttribute("data-no");
-        card.addEventListener("click", () => openCertificateModal(no));
+        card.addEventListener("click", (e) => {
+          if (e.target.closest(".master-edit-btn")) return;
+          openCertificateModal(no);
+        });
         card.addEventListener("keydown", (e) => {
           if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
             openCertificateModal(no);
           }
+        });
+      });
+
+      // カード上の「再編集」ボタンイベント登録
+      grid.querySelectorAll(".master-edit-btn").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const no = btn.getAttribute("data-edit-no");
+          openAdminModal(no);
         });
       });
     }
@@ -935,9 +1235,24 @@
             <h3 id="modal-trainer-name" class="text-2xl sm:text-3xl font-black text-white">${item.trainer}</h3>
             ${createRibbonSVG(crowns)}
           </div>
-          <span class="inline-block px-3 py-1 rounded-full text-xs font-bold border ${getRuleBadgeClass(item.rule)}">
-            ${item.rule}
-          </span>
+          <div class="flex items-center gap-2">
+            <span class="inline-block px-3 py-1 rounded-full text-xs font-bold border ${getRuleBadgeClass(item.rule)}">
+              ${item.rule}
+            </span>
+            ${
+              isMasterMode
+                ? `
+                  <button
+                    id="modal-master-edit-btn"
+                    type="button"
+                    class="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-300/60 text-emerald-200 hover:bg-emerald-400 hover:text-slate-950 text-xs font-black transition cursor-pointer"
+                  >
+                    ✏️ 再編集
+                  </button>
+                `
+                : ""
+            }
+          </div>
         </div>
 
         <!-- 構築スクショ画像エリア（拡大表示） -->
@@ -1009,6 +1324,14 @@
         spawnConfettiBurst(85);
       });
 
+      const modalEditBtn = document.getElementById("modal-master-edit-btn");
+      if (modalEditBtn) {
+        modalEditBtn.addEventListener("click", () => {
+          closeCertificateModal();
+          setTimeout(() => openAdminModal(no), 240);
+        });
+      }
+
       modalEl.classList.remove("hidden");
       modalEl.classList.add("flex");
       requestAnimationFrame(() => {
@@ -1035,9 +1358,11 @@
     });
 
     // =========================================================================
-    // 5. マスター用：スクショ貼り付け（Ctrl+V）＆データ作成ツール
+    // 6. マスター用：新規作成＆再編集ツール
     // =========================================================================
     const adminModal = document.getElementById("admin-modal");
+    const adminModeBadge = document.getElementById("admin-mode-badge");
+    const adminModalTitle = document.getElementById("admin-modal-title");
     const pasteDropzone = document.getElementById("paste-dropzone");
     const pasteFileInput = document.getElementById("paste-file-input");
     const pastePreviewImg = document.getElementById("paste-preview-img");
@@ -1067,6 +1392,44 @@
     function getNextNoString() {
       const maxNo = HALL_OF_FAME_DATA.reduce((max, item) => Math.max(max, Number(item.no) || 0), 0);
       return String(maxNo + 1).padStart(3, "0");
+    }
+
+    // 1オブジェクトをJSコード文字列へ整形
+    function formatEntryBlock(entry) {
+      return `      {
+        no: "${escapeJsString(entry.no)}",
+        date: "${escapeJsString(entry.date)}",
+        trainer: "${escapeJsString(entry.trainer)}",
+        rule: "${escapeJsString(entry.rule)}",
+        concept: "${escapeJsString(entry.concept)}",
+        rentalId: "${escapeJsString(entry.rentalId)}",
+        comment: "${escapeJsString(entry.comment)}",
+        image: "${escapeJsString(entry.image)}",
+        youtube: "${escapeJsString(entry.youtube)}"
+      }`;
+    }
+
+    // フォームの現在値からオブジェクトを作成
+    function getFormEntryData() {
+      const no = adminNoInput.value.trim() || getNextNoString();
+      const trainer = adminTrainerInput.value.trim() || "投稿者名";
+      return {
+        no,
+        date: adminDateInput.value || new Date().toISOString().slice(0, 10),
+        trainer,
+        rule: adminRuleInput.value.trim() || "視聴者構築縛り",
+        concept: adminConceptInput.value.trim() || `${trainer}さんの殿堂入り構築`,
+        rentalId: adminRentalInput.value.trim(),
+        comment: adminCommentInput.value.trim() || "殿堂入りおめでとうございます！",
+        image: `img/${no}.png`,
+        youtube: adminYoutubeInput.value.trim()
+      };
+    }
+
+    // 全データ配列（HALL_OF_FAME_DATA）のコード全文を構築
+    function buildFullArrayCode() {
+      const blocks = HALL_OF_FAME_DATA.map((item) => formatEntryBlock(item)).join(",\n");
+      return `    const HALL_OF_FAME_DATA = [\n${blocks}\n    ];`;
     }
 
     // 貼り付けられた画像ファイルをPNGのデータURLに変換してセット
@@ -1099,38 +1462,75 @@
 
     // コピペ用コードと保存ボタンラベルをリアルタイム更新
     function updateGeneratedCode() {
-      const no = adminNoInput.value.trim() || "010";
-      const date = adminDateInput.value || new Date().toISOString().slice(0, 10);
-      const trainer = adminTrainerInput.value.trim() || "投稿者名";
-      const rule = adminRuleInput.value.trim() || "視聴者構築縛り";
-      const concept = adminConceptInput.value.trim() || `${trainer}さんの殿堂入り構築`;
-      const rentalId = adminRentalInput.value.trim();
-      const comment = adminCommentInput.value.trim() || "殿堂入りおめでとうございます！";
-      const youtube = adminYoutubeInput.value.trim();
-
-      downloadImgLabel.textContent = `画像を保存（${no}.png）`;
-
-      const snippet = `      {
-        no: "${escapeJsString(no)}",
-        date: "${escapeJsString(date)}",
-        trainer: "${escapeJsString(trainer)}",
-        rule: "${escapeJsString(rule)}",
-        concept: "${escapeJsString(concept)}",
-        rentalId: "${escapeJsString(rentalId)}",
-        comment: "${escapeJsString(comment)}",
-        image: "img/${escapeJsString(no)}.png",
-        youtube: "${escapeJsString(youtube)}"
-      },`;
-
-      generatedCodeBox.value = snippet;
+      const entry = getFormEntryData();
+      downloadImgLabel.textContent = `画像を保存（${entry.no}.png）`;
+      generatedCodeBox.value = `${formatEntryBlock(entry)},`;
     }
 
-    function openAdminModal() {
+    // 編集・新規作成モーダルを開く（targetNo が指定されていれば再編集モード）
+    function openAdminModal(targetNo = null) {
       isAdminModalOpen = true;
-      adminNoInput.value = getNextNoString();
-      adminDateInput.value = new Date().toISOString().slice(0, 10);
-      updateGeneratedCode();
+      editingOriginalNo = targetNo;
 
+      // 貼り付け画像をリセット
+      pastedImageDataUrl = "";
+      pasteFileInput.value = "";
+      downloadImgBtn.disabled = true;
+
+      if (targetNo !== null) {
+        const existing = HALL_OF_FAME_DATA.find((d) => d.no === targetNo);
+        if (existing) {
+          adminModeBadge.textContent = `EDIT MODE — No.${existing.no}`;
+          adminModalTitle.textContent = `No.${existing.no}「${existing.trainer}」の再編集`;
+
+          adminNoInput.value = existing.no;
+          adminDateInput.value = existing.date;
+          adminTrainerInput.value = existing.trainer;
+          adminRuleInput.value = existing.rule;
+          adminConceptInput.value = existing.concept;
+          adminCommentInput.value = existing.comment;
+          adminRentalInput.value = existing.rentalId || "";
+          adminYoutubeInput.value = existing.youtube || "";
+
+          // 既存画像があればプレビュー表示（データURLなら保存も可）
+          if (existing.image && existing.image.startsWith("data:image/")) {
+            pastedImageDataUrl = existing.image;
+            pastePreviewImg.src = existing.image;
+            pastePreviewImg.classList.remove("hidden");
+            pastePlaceholder.classList.add("hidden");
+            downloadImgBtn.disabled = false;
+          } else if (existing.image) {
+            pastePreviewImg.src = existing.image;
+            pastePreviewImg.classList.remove("hidden");
+            pastePlaceholder.classList.add("hidden");
+            pastePreviewImg.onerror = () => {
+              pastePreviewImg.classList.add("hidden");
+              pastePlaceholder.classList.remove("hidden");
+            };
+          } else {
+            pastePreviewImg.classList.add("hidden");
+            pastePlaceholder.classList.remove("hidden");
+          }
+        }
+      } else {
+        adminModeBadge.textContent = "NEW ENTRY";
+        adminModalTitle.textContent = "スクショ貼り付け＆新規殿堂入り作成";
+
+        adminNoInput.value = getNextNoString();
+        adminDateInput.value = new Date().toISOString().slice(0, 10);
+        adminTrainerInput.value = "";
+        adminRuleInput.value = "視聴者構築縛り";
+        adminConceptInput.value = "";
+        adminCommentInput.value = "";
+        adminRentalInput.value = "";
+        adminYoutubeInput.value = "";
+
+        pastePreviewImg.src = "";
+        pastePreviewImg.classList.add("hidden");
+        pastePlaceholder.classList.remove("hidden");
+      }
+
+      updateGeneratedCode();
       adminModal.classList.remove("hidden");
       adminModal.classList.add("flex");
       document.body.style.overflow = "hidden";
@@ -1139,12 +1539,12 @@
 
     function closeAdminModal() {
       isAdminModalOpen = false;
+      editingOriginalNo = null;
       adminModal.classList.add("hidden");
       adminModal.classList.remove("flex");
       document.body.style.overflow = "";
     }
 
-    document.getElementById("open-admin-btn").addEventListener("click", openAdminModal);
     document.getElementById("admin-close-btn").addEventListener("click", closeAdminModal);
     adminModal.addEventListener("click", (e) => {
       if (e.target === adminModal) closeAdminModal();
@@ -1222,51 +1622,78 @@
       downloadImgBtn.disabled = true;
     });
 
-    // 生成コードコピー（document.execCommandを使用）
-    document.getElementById("copy-code-btn").addEventListener("click", () => {
-      generatedCodeBox.select();
-      generatedCodeBox.setSelectionRange(0, 99999);
-      try {
-        document.execCommand("copy");
-        showToast("📋 コードをコピーしました！GitHubの HALL_OF_FAME_DATA に貼り付けてください");
-      } catch (err) {
-        showToast("⚠️ コピーに失敗しました。枠内を選択して手動でコピーしてください");
-      }
-    });
+    // メモリ上の配列に現在フォームの内容を反映するヘルパー
+    function applyFormToMemoryArray() {
+      const formEntry = getFormEntryData();
+      const targetKey = editingOriginalNo !== null ? editingOriginalNo : formEntry.no;
+      const idx = HALL_OF_FAME_DATA.findIndex((d) => d.no === targetKey);
 
-    // サイトに仮追加してその場でプレビュー
-    document.getElementById("preview-add-btn").addEventListener("click", () => {
-      const no = adminNoInput.value.trim() || getNextNoString();
-      const trainer = adminTrainerInput.value.trim() || "テストトレーナー";
-      const newEntry = {
-        no,
-        date: adminDateInput.value || new Date().toISOString().slice(0, 10),
-        trainer,
-        rule: adminRuleInput.value.trim() || "視聴者構築縛り",
-        concept: adminConceptInput.value.trim() || `${trainer}さんの殿堂入り構築`,
-        rentalId: adminRentalInput.value.trim(),
-        comment: adminCommentInput.value.trim() || "殿堂入りおめでとうございます！",
-        image: pastedImageDataUrl || `img/${no}.png`,
-        youtube: adminYoutubeInput.value.trim()
+      const previewEntry = {
+        ...formEntry,
+        image: pastedImageDataUrl || formEntry.image
       };
 
-      const existingIdx = HALL_OF_FAME_DATA.findIndex((d) => d.no === no);
-      if (existingIdx >= 0) {
-        HALL_OF_FAME_DATA[existingIdx] = newEntry;
+      if (idx >= 0) {
+        HALL_OF_FAME_DATA[idx] = previewEntry;
       } else {
-        HALL_OF_FAME_DATA.push(newEntry);
+        HALL_OF_FAME_DATA.push(previewEntry);
+      }
+      return formEntry;
+    }
+
+    // 1件分コードコピー
+    document.getElementById("copy-single-btn").addEventListener("click", () => {
+      copyTextToClipboard(
+        generatedCodeBox.value,
+        "📋 この1件分のコードをコピーしました！"
+      );
+    });
+
+    // 全データ配列コピー（再編集・一括反映用）
+    document.getElementById("copy-all-array-btn").addEventListener("click", () => {
+      // コピー用にimageパスはimg/XXX.pngのcleanな配列を構築
+      const formEntry = getFormEntryData();
+      const targetKey = editingOriginalNo !== null ? editingOriginalNo : formEntry.no;
+      const clonedList = HALL_OF_FAME_DATA.map((item) => ({
+        ...item,
+        image: item.image && item.image.startsWith("data:image/") ? `img/${item.no}.png` : item.image
+      }));
+
+      const idx = clonedList.findIndex((d) => d.no === targetKey);
+      if (idx >= 0) {
+        clonedList[idx] = formEntry;
+      } else {
+        clonedList.push(formEntry);
       }
 
+      const blocks = clonedList.map((item) => formatEntryBlock(item)).join(",\n");
+      const fullCode = `    const HALL_OF_FAME_DATA = [\n${blocks}\n    ];`;
+
+      // 画面側も同時に更新
+      applyFormToMemoryArray();
+      renderLatestPickup();
+      renderGrid();
+
+      copyTextToClipboard(
+        fullCode,
+        "📦 全データ配列をコピーしました！GitHubの HALL_OF_FAME_DATA を丸ごと上書きしてください"
+      );
+    });
+
+    // サイトに仮反映してその場でプレビュー
+    document.getElementById("preview-add-btn").addEventListener("click", () => {
+      const saved = applyFormToMemoryArray();
       closeAdminModal();
       renderLatestPickup();
       renderGrid();
       triggerCelebration(true);
-      showToast(`👀 No.${no} ${trainer} を仮追加してプレビュー表示しました！`);
+      showToast(`👀 No.${saved.no} ${saved.trainer} を画面に仮反映しました！`);
     });
 
     // Escapeキーでモーダルを閉じる
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
+        if (isAuthModalOpen) closeAuthModal();
         if (activeModalNo !== null) closeCertificateModal();
         if (isAdminModalOpen) closeAdminModal();
       }
@@ -1442,8 +1869,18 @@
       animateBg();
       animateConfetti();
 
-      renderLatestPickup();
-      renderGrid();
+      // セッション中はマスターモード状態を復元
+      try {
+        if (sessionStorage.getItem(MASTER_SESSION_KEY) === "1") {
+          setMasterMode(true);
+        } else {
+          renderLatestPickup();
+          renderGrid();
+        }
+      } catch (e) {
+        renderLatestPickup();
+        renderGrid();
+      }
 
       setTimeout(() => spawnConfettiBurst(95), 350);
     });
