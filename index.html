@@ -253,7 +253,7 @@
       </div>
     </header>
 
-    <!-- タブ切り替えナビゲーション -->
+    <!-- メインタブ切り替えナビゲーション -->
     <nav class="mb-8 flex justify-center" aria-label="コンテンツ切り替え">
       <div class="inline-flex p-1.5 rounded-2xl bg-slate-900/80 border border-amber-300/35 backdrop-blur-md shadow-xl gap-1.5">
         <button
@@ -334,7 +334,7 @@
     <!-- タブ2：視聴者対戦 勝敗表パネル -->
     <section id="tab-panel-sheet" class="hidden" aria-label="視聴者参加型対戦 勝敗表">
       <div class="rounded-2xl bg-slate-900/75 border border-amber-300/40 p-4 sm:p-6 backdrop-blur-md shadow-2xl">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-4 border-b border-white/10">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-4 pb-4 border-b border-white/10">
           <div>
             <h2 class="text-lg sm:text-xl font-black text-amber-200 flex items-center gap-2">
               <span>📊</span>
@@ -344,16 +344,37 @@
               ※ スプレッドシートの更新内容は自動で反映されます（見づらい場合は右上のボタンから別タブで開けます）。
             </p>
           </div>
-          <a
-            id="sheet-external-link"
-            href="https://docs.google.com/spreadsheets/d/171c2DtWcaxeV5awsmR1oVGn-ruKv2jGJ13fpqX8SBys/edit?usp=sharing"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-amber-300/15 border border-amber-300/50 text-amber-200 hover:bg-amber-300 hover:text-slate-950 text-xs font-bold transition shrink-0"
-          >
-            <span>↗</span>
-            <span>別タブで大きく開く</span>
-          </a>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <!-- シート切り替えサブタブ -->
+            <div class="inline-flex p-1 rounded-xl bg-blue-950/90 border border-amber-300/30 gap-1">
+              <button
+                id="subtab-btn-build"
+                type="button"
+                class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-black transition-all cursor-pointer bg-gradient-to-r from-amber-300 to-amber-500 text-slate-950 shadow"
+              >
+                📋 視聴者構築
+              </button>
+              <button
+                id="subtab-btn-record"
+                type="button"
+                class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer text-blue-100 hover:text-amber-200 hover:bg-white/5"
+              >
+                ⚔️ 視聴者参加記録
+              </button>
+            </div>
+
+            <a
+              id="sheet-external-link"
+              href="https://docs.google.com/spreadsheets/d/e/2PACX-1vQJt_Wd-Nd5aIMC0qA5RGvU6FRP4EFbj8dzSNL3d5I2QV1cthn7qDImYjxnxRu1VffNwRhdLZmr6ldu/pubhtml?gid=1868500106&single=true"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-amber-300/15 border border-amber-300/50 text-amber-200 hover:bg-amber-300 hover:text-slate-950 text-xs font-bold transition shrink-0"
+            >
+              <span>↗</span>
+              <span>別タブで大きく開く</span>
+            </a>
+          </div>
         </div>
 
         <!-- スプレッドシート埋め込み枠 -->
@@ -1959,16 +1980,47 @@
     });
 
     // =========================================================================
-    // タブ切り替え＆スプレッドシート埋め込み制御
+    // タブ切り替え＆スプレッドシート（2シート限定公開）埋め込み制御
     // =========================================================================
-    const SPREADSHEET_EMBED_URL = "https://docs.google.com/spreadsheets/d/171c2DtWcaxeV5awsmR1oVGn-ruKv2jGJ13fpqX8SBys/preview";
+    // ※ もし「視聴者構築」と「視聴者参加記録」が逆だった場合は、build と record のURLを入れ替えてください
+    const SHEET_URLS = {
+      build: {
+        embed: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQJt_Wd-Nd5aIMC0qA5RGvU6FRP4EFbj8dzSNL3d5I2QV1cthn7qDImYjxnxRu1VffNwRhdLZmr6ldu/pubhtml?gid=1868500106&single=true&widget=true&headers=false",
+        open: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQJt_Wd-Nd5aIMC0qA5RGvU6FRP4EFbj8dzSNL3d5I2QV1cthn7qDImYjxnxRu1VffNwRhdLZmr6ldu/pubhtml?gid=1868500106&single=true"
+      },
+      record: {
+        embed: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQJt_Wd-Nd5aIMC0qA5RGvU6FRP4EFbj8dzSNL3d5I2QV1cthn7qDImYjxnxRu1VffNwRhdLZmr6ldu/pubhtml?gid=1768586500&single=true&widget=true&headers=false",
+        open: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQJt_Wd-Nd5aIMC0qA5RGvU6FRP4EFbj8dzSNL3d5I2QV1cthn7qDImYjxnxRu1VffNwRhdLZmr6ldu/pubhtml?gid=1768586500&single=true"
+      }
+    };
 
     const tabBtnHof = document.getElementById("tab-btn-hof");
     const tabBtnSheet = document.getElementById("tab-btn-sheet");
     const tabPanelHof = document.getElementById("tab-panel-hof");
     const tabPanelSheet = document.getElementById("tab-panel-sheet");
+    const subtabBtnBuild = document.getElementById("subtab-btn-build");
+    const subtabBtnRecord = document.getElementById("subtab-btn-record");
     const spreadsheetIframe = document.getElementById("spreadsheet-iframe");
+    const sheetExternalLink = document.getElementById("sheet-external-link");
+
+    let currentSubSheet = "build";
     let isSheetLoaded = false;
+
+    function switchSubSheet(sheetKey) {
+      currentSubSheet = sheetKey;
+      const activeSubClass =
+        "px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-black transition-all cursor-pointer bg-gradient-to-r from-amber-300 to-amber-500 text-slate-950 shadow";
+      const inactiveSubClass =
+        "px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer text-blue-100 hover:text-amber-200 hover:bg-white/5";
+
+      subtabBtnBuild.className = sheetKey === "build" ? activeSubClass : inactiveSubClass;
+      subtabBtnRecord.className = sheetKey === "record" ? activeSubClass : inactiveSubClass;
+
+      const target = SHEET_URLS[sheetKey];
+      spreadsheetIframe.src = target.embed;
+      sheetExternalLink.href = target.open;
+      isSheetLoaded = true;
+    }
 
     function switchMainTab(target) {
       const activeBtnClass =
@@ -1983,8 +2035,7 @@
         tabPanelSheet.classList.remove("hidden");
 
         if (!isSheetLoaded) {
-          spreadsheetIframe.src = SPREADSHEET_EMBED_URL;
-          isSheetLoaded = true;
+          switchSubSheet(currentSubSheet);
         }
       } else {
         tabBtnHof.className = activeBtnClass;
@@ -1996,6 +2047,8 @@
 
     tabBtnHof.addEventListener("click", () => switchMainTab("hof"));
     tabBtnSheet.addEventListener("click", () => switchMainTab("sheet"));
+    subtabBtnBuild.addEventListener("click", () => switchSubSheet("build"));
+    subtabBtnRecord.addEventListener("click", () => switchSubSheet("record"));
 
     // =========================================================================
     // 並び替え＆検索イベント
