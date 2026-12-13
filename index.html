@@ -201,7 +201,7 @@
   <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-24">
 
     <!-- 1. ヘッダー＆ヒーローセクション -->
-    <header class="text-center mb-10 sm:mb-14">
+    <header class="text-center mb-10 sm:mb-12">
       <div class="inline-flex items-center justify-center mb-4">
         <svg class="w-20 h-20 sm:w-24 sm:h-24 drop-shadow-[0_0_20px_rgba(247,215,116,0.55)]" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <defs>
@@ -253,60 +253,121 @@
       </div>
     </header>
 
-    <!-- 祝・最新殿堂入りピックアップバナー（JSで自動生成） -->
-    <section id="latest-pickup-section" class="mb-10 sm:mb-12" aria-label="最新の殿堂入り"></section>
+    <!-- タブ切り替えナビゲーション -->
+    <nav class="mb-8 flex justify-center" aria-label="コンテンツ切り替え">
+      <div class="inline-flex p-1.5 rounded-2xl bg-slate-900/80 border border-amber-300/35 backdrop-blur-md shadow-xl gap-1.5">
+        <button
+          id="tab-btn-hof"
+          type="button"
+          class="px-5 sm:px-7 py-2.5 rounded-xl text-xs sm:text-sm font-black transition-all cursor-pointer bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-500 text-slate-950 shadow-lg shadow-amber-500/20"
+        >
+          🏆 殿堂入りリスト
+        </button>
+        <button
+          id="tab-btn-sheet"
+          type="button"
+          class="px-5 sm:px-7 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer text-blue-100 hover:text-amber-200 hover:bg-white/5"
+        >
+          📊 視聴者対戦 勝敗表
+        </button>
+      </div>
+    </nav>
 
-    <!-- 2. 検索＆並び替えバー -->
-    <section class="mb-8 rounded-2xl bg-slate-900/60 border border-amber-300/25 p-4 sm:p-5 backdrop-blur-md shadow-xl">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div class="relative flex-1">
-          <svg class="w-4 h-4 text-amber-300/80 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z" />
-          </svg>
-          <input
-            id="search-input"
-            type="text"
-            placeholder="トレーナー名・構築コンセプト・No.で検索..."
-            class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-blue-950/80 border border-amber-300/30 text-sm text-white placeholder-blue-200/50 focus:outline-none focus:border-amber-300 focus:ring-2 focus:ring-amber-300/25 transition"
-          />
-        </div>
+    <!-- タブ1：殿堂入りリスト パネル -->
+    <div id="tab-panel-hof">
+      <!-- 祝・最新殿堂入りピックアップバナー（JSで自動生成） -->
+      <section id="latest-pickup-section" class="mb-10 sm:mb-12" aria-label="最新の殿堂入り"></section>
 
-        <div class="flex items-center gap-2 shrink-0">
-          <span class="text-xs text-blue-200/70 hidden sm:inline">並び替え：</span>
-          <div class="inline-flex rounded-xl bg-blue-950/80 p-1 border border-amber-300/25">
-            <button
-              type="button"
-              id="sort-desc-btn"
-              class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer bg-gradient-to-r from-amber-300 to-amber-500 text-slate-950 shadow"
-            >
-              新しい順
-            </button>
-            <button
-              type="button"
-              id="sort-asc-btn"
-              class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer text-blue-100 hover:text-amber-200"
-            >
-              古い順
-            </button>
+      <!-- 2. 検索＆並び替えバー -->
+      <section class="mb-8 rounded-2xl bg-slate-900/60 border border-amber-300/25 p-4 sm:p-5 backdrop-blur-md shadow-xl">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="relative flex-1">
+            <svg class="w-4 h-4 text-amber-300/80 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z" />
+            </svg>
+            <input
+              id="search-input"
+              type="text"
+              placeholder="トレーナー名・構築コンセプト・No.で検索..."
+              class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-blue-950/80 border border-amber-300/30 text-sm text-white placeholder-blue-200/50 focus:outline-none focus:border-amber-300 focus:ring-2 focus:ring-amber-300/25 transition"
+            />
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="text-xs text-blue-200/70 hidden sm:inline">並び替え：</span>
+            <div class="inline-flex rounded-xl bg-blue-950/80 p-1 border border-amber-300/25">
+              <button
+                type="button"
+                id="sort-desc-btn"
+                class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer bg-gradient-to-r from-amber-300 to-amber-500 text-slate-950 shadow"
+              >
+                新しい順
+              </button>
+              <button
+                type="button"
+                id="sort-asc-btn"
+                class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer text-blue-100 hover:text-amber-200"
+              >
+                古い順
+              </button>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div class="mt-3.5 pt-3 border-t border-white/10 flex items-center justify-between text-xs text-blue-200/70">
-        <span>※ 複数回殿堂入りしたトレーナーには自動で「👑 冠バッジ」が付与されます</span>
-        <span id="filtered-status" class="font-bold text-amber-200/90"></span>
+        <div class="mt-3.5 pt-3 border-t border-white/10 flex items-center justify-between text-xs text-blue-200/70">
+          <span>※ 複数回殿堂入りしたトレーナーには自動で「👑 冠バッジ」が付与されます</span>
+          <span id="filtered-status" class="font-bold text-amber-200/90"></span>
+        </div>
+      </section>
+
+      <!-- 3. 殿堂入りカード一覧（レスポンシブグリッド） -->
+      <main>
+        <div id="hof-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+        <div id="empty-state" class="hidden text-center py-16 px-6 rounded-2xl bg-slate-900/50 border border-white/10">
+          <p class="text-lg font-bold text-amber-200 mb-2">該当する殿堂入り記録が見つかりませんでした</p>
+          <p class="text-sm text-blue-200/70">検索キーワードを変更してお試しください。</p>
+        </div>
+      </main>
+    </div>
+
+    <!-- タブ2：視聴者対戦 勝敗表パネル -->
+    <section id="tab-panel-sheet" class="hidden" aria-label="視聴者参加型対戦 勝敗表">
+      <div class="rounded-2xl bg-slate-900/75 border border-amber-300/40 p-4 sm:p-6 backdrop-blur-md shadow-2xl">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-4 border-b border-white/10">
+          <div>
+            <h2 class="text-lg sm:text-xl font-black text-amber-200 flex items-center gap-2">
+              <span>📊</span>
+              <span>視聴者参加型対戦 勝敗表</span>
+            </h2>
+            <p class="text-xs text-blue-200/75 mt-1">
+              ※ スプレッドシートの更新内容は自動で反映されます（見づらい場合は右上のボタンから別タブで開けます）。
+            </p>
+          </div>
+          <a
+            id="sheet-external-link"
+            href="https://docs.google.com/spreadsheets/d/171c2DtWcaxeV5awsmR1oVGn-ruKv2jGJ13fpqX8SBys/edit?usp=sharing"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-amber-300/15 border border-amber-300/50 text-amber-200 hover:bg-amber-300 hover:text-slate-950 text-xs font-bold transition shrink-0"
+          >
+            <span>↗</span>
+            <span>別タブで大きく開く</span>
+          </a>
+        </div>
+
+        <!-- スプレッドシート埋め込み枠 -->
+        <div class="relative w-full h-[74vh] min-h-[540px] rounded-xl overflow-hidden border border-amber-300/30 bg-white shadow-inner">
+          <iframe
+            id="spreadsheet-iframe"
+            src=""
+            title="視聴者参加型対戦 勝敗表"
+            class="w-full h-full border-0"
+            loading="lazy"
+          ></iframe>
+        </div>
       </div>
     </section>
-
-    <!-- 3. 殿堂入りカード一覧（レスポンシブグリッド） -->
-    <main>
-      <div id="hof-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
-
-      <div id="empty-state" class="hidden text-center py-16 px-6 rounded-2xl bg-slate-900/50 border border-white/10">
-        <p class="text-lg font-bold text-amber-200 mb-2">該当する殿堂入り記録が見つかりませんでした</p>
-        <p class="text-sm text-blue-200/70">検索キーワードを変更してお試しください。</p>
-      </div>
-    </main>
 
     <!-- フッター -->
     <footer class="mt-16 pt-8 border-t border-amber-300/20 text-center text-xs text-blue-200/60 space-y-3">
@@ -1896,6 +1957,45 @@
         if (isAdminModalOpen && !isPublishing) closeAdminModal();
       }
     });
+
+    // =========================================================================
+    // タブ切り替え＆スプレッドシート埋め込み制御
+    // =========================================================================
+    const SPREADSHEET_EMBED_URL = "https://docs.google.com/spreadsheets/d/171c2DtWcaxeV5awsmR1oVGn-ruKv2jGJ13fpqX8SBys/preview";
+
+    const tabBtnHof = document.getElementById("tab-btn-hof");
+    const tabBtnSheet = document.getElementById("tab-btn-sheet");
+    const tabPanelHof = document.getElementById("tab-panel-hof");
+    const tabPanelSheet = document.getElementById("tab-panel-sheet");
+    const spreadsheetIframe = document.getElementById("spreadsheet-iframe");
+    let isSheetLoaded = false;
+
+    function switchMainTab(target) {
+      const activeBtnClass =
+        "px-5 sm:px-7 py-2.5 rounded-xl text-xs sm:text-sm font-black transition-all cursor-pointer bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-500 text-slate-950 shadow-lg shadow-amber-500/20";
+      const inactiveBtnClass =
+        "px-5 sm:px-7 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer text-blue-100 hover:text-amber-200 hover:bg-white/5";
+
+      if (target === "sheet") {
+        tabBtnHof.className = inactiveBtnClass;
+        tabBtnSheet.className = activeBtnClass;
+        tabPanelHof.classList.add("hidden");
+        tabPanelSheet.classList.remove("hidden");
+
+        if (!isSheetLoaded) {
+          spreadsheetIframe.src = SPREADSHEET_EMBED_URL;
+          isSheetLoaded = true;
+        }
+      } else {
+        tabBtnHof.className = activeBtnClass;
+        tabBtnSheet.className = inactiveBtnClass;
+        tabPanelHof.classList.remove("hidden");
+        tabPanelSheet.classList.add("hidden");
+      }
+    }
+
+    tabBtnHof.addEventListener("click", () => switchMainTab("hof"));
+    tabBtnSheet.addEventListener("click", () => switchMainTab("sheet"));
 
     // =========================================================================
     // 並び替え＆検索イベント
