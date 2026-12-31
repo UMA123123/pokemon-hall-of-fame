@@ -155,7 +155,7 @@
     <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-amber-200">
         <span>👑</span>
-        <span>マスターモード稼働中（全カードの再編集・本番保存が可能です）</span>
+        <span>マスターモード稼働中（全カードの再編集・削除・本番保存が可能です）</span>
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <button
@@ -366,7 +366,7 @@
 
             <a
               id="sheet-external-link"
-              href="https://docs.google.com/spreadsheets/d/e/2PACX-1vQJt_Wd-Nd5aIMC0qA5RGvU6FRP4EFbj8dzSNL3d5I2QV1cthn7qDImYjxnxRu1VffNwRhdLZmr6ldu/pubhtml?gid=1868500106&single=true"
+              href="https://docs.google.com/spreadsheets/d/e/2PACX-1vQJt_Wd-Nd5aIMC0qA5RGvU6FRP4EFbj8dzSNL3d5I2QV1cthn7qDImYjxnxRu1VffNwRhdLZmr6ldu/pubhtml?gid=1768586500&single=true"
               target="_blank"
               rel="noopener noreferrer"
               class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-amber-300/15 border border-amber-300/50 text-amber-200 hover:bg-amber-300 hover:text-slate-950 text-xs font-bold transition shrink-0"
@@ -490,7 +490,7 @@
     </div>
   </div>
 
-  <!-- 6. 「マスター用：新規作成＆再編集＆ワンクリック本番保存」モーダル -->
+  <!-- 6. 「マスター用：新規作成＆再編集＆削除＆ワンクリック本番保存」モーダル -->
   <div
     id="admin-modal"
     class="fixed inset-0 z-40 hidden items-center justify-center p-3 sm:p-6 bg-slate-950/85 backdrop-blur-md overflow-y-auto"
@@ -657,7 +657,7 @@
           <button
             id="publish-github-btn"
             type="button"
-            class="flex-1 flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-500 hover:brightness-110 active:scale-[0.99] text-slate-950 font-black text-sm sm:text-base shadow-lg shadow-amber-500/30 transition cursor-pointer"
+            class="flex-1 flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-500 hover:brightness-110 active:scale-[0.99] text-slate-950 font-black text-sm sm:text-base shadow-lg shadow-amber-500/30 transition cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
           >
             <span>🚀</span>
             <span id="publish-github-label">サイトに本番保存（更新しても消えない）</span>
@@ -670,6 +670,21 @@
             title="手動でGitHubに貼りたい場合用"
           >
             📋 配列コードをコピー
+          </button>
+        </div>
+
+        <!-- 削除エリア（既存カードの再編集時のみ表示） -->
+        <div id="delete-entry-area" class="hidden mt-4 pt-3.5 border-t border-rose-400/25 flex flex-wrap items-center justify-between gap-2.5">
+          <p class="text-[11px] text-rose-200/80">
+            ※ 誤って追加した場合は、この記録をGitHub本番データ（および対応画像）から削除できます。
+          </p>
+          <button
+            id="delete-entry-btn"
+            type="button"
+            class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-rose-500/15 border border-rose-400/60 hover:bg-rose-600 hover:text-white text-rose-200 text-xs font-black transition cursor-pointer shrink-0 disabled:opacity-60 disabled:cursor-not-allowed"
+          >
+            <span>🗑️</span>
+            <span id="delete-entry-label">この構築を削除する</span>
           </button>
         </div>
       </div>
@@ -902,7 +917,7 @@
           return;
         }
 
-        if (Array.isArray(parsed.list) && parsed.list.length > 0) {
+        if (Array.isArray(parsed.list)) {
           HALL_OF_FAME_DATA.length = 0;
           parsed.list.forEach((item) => HALL_OF_FAME_DATA.push(item));
           const syncBtn = document.getElementById("master-sync-reset-btn");
@@ -1035,7 +1050,7 @@
 
       if (!savedPass) {
         authModalTitle.textContent = "マスター合言葉を新規設定";
-        authModalDesc.textContent = "あなた専用の合言葉を設定してください。次回以降この合言葉でカードの再編集ロックを解除できます。";
+        authModalDesc.textContent = "あなた専用の合言葉を設定してください。次回以降この合言葉でカードの再編集・削除ロックを解除できます。";
         authSubmitBtn.textContent = "合言葉を登録してロック解除";
       } else {
         authModalTitle.textContent = "マスター認証";
@@ -1084,7 +1099,7 @@
       } else if (entered === savedPass) {
         closeAuthModal();
         setMasterMode(true);
-        showToast("👑 マスター認証完了！全カードの再編集が可能です");
+        showToast("👑 マスター認証完了！全カードの再編集・削除が可能です");
       } else {
         authErrorMsg.textContent = "合言葉が一致しません。もう一度入力してください。";
         authErrorMsg.classList.remove("hidden");
@@ -1211,7 +1226,10 @@
     // =========================================================================
     function renderLatestPickup() {
       const container = document.getElementById("latest-pickup-section");
-      if (!HALL_OF_FAME_DATA.length) return;
+      if (!HALL_OF_FAME_DATA.length) {
+        container.innerHTML = "";
+        return;
+      }
 
       const crownCounts = getTrainerCrownCounts();
       const latest = [...HALL_OF_FAME_DATA].sort((a, b) => Number(b.no) - Number(a.no))[0];
@@ -1577,7 +1595,7 @@
     });
 
     // =========================================================================
-    // 6. マスター用：新規作成＆再編集＆ワンクリックGitHub本番保存
+    // 6. マスター用：新規作成＆再編集＆削除＆ワンクリックGitHub本番保存
     // =========================================================================
     const adminModal = document.getElementById("admin-modal");
     const adminModeBadge = document.getElementById("admin-mode-badge");
@@ -1602,6 +1620,26 @@
     const ghTokenInput = document.getElementById("gh-token-input");
     const publishGithubBtn = document.getElementById("publish-github-btn");
     const publishGithubLabel = document.getElementById("publish-github-label");
+    const deleteEntryArea = document.getElementById("delete-entry-area");
+    const deleteEntryBtn = document.getElementById("delete-entry-btn");
+    const deleteEntryLabel = document.getElementById("delete-entry-label");
+
+    function setActionButtonsBusy(busy, mode = "save", labelText = "") {
+      isPublishing = busy;
+      publishGithubBtn.disabled = busy;
+      deleteEntryBtn.disabled = busy;
+
+      if (busy) {
+        if (mode === "delete" && labelText) {
+          deleteEntryLabel.textContent = labelText;
+        } else if (mode === "save" && labelText) {
+          publishGithubLabel.textContent = labelText;
+        }
+      } else {
+        publishGithubLabel.textContent = "サイトに本番保存（更新しても消えない）";
+        deleteEntryLabel.textContent = "この構築を削除する";
+      }
+    }
 
     function initGitHubConfigInputs() {
       let saved = {};
@@ -1754,6 +1792,7 @@
         if (existing) {
           adminModeBadge.textContent = `EDIT MODE — No.${existing.no}`;
           adminModalTitle.textContent = `No.${existing.no}「${existing.trainer}」の再編集`;
+          deleteEntryArea.classList.remove("hidden");
 
           adminNoInput.value = existing.no;
           adminDateInput.value = existing.date;
@@ -1777,10 +1816,13 @@
             pastePreviewImg.classList.add("hidden");
             pastePlaceholder.classList.remove("hidden");
           }
+        } else {
+          deleteEntryArea.classList.add("hidden");
         }
       } else {
         adminModeBadge.textContent = "NEW ENTRY";
         adminModalTitle.textContent = "スクショ貼り付け＆新規殿堂入り追加";
+        deleteEntryArea.classList.add("hidden");
 
         adminNoInput.value = getNextNoString();
         adminDateInput.value = new Date().toISOString().slice(0, 10);
@@ -1805,14 +1847,17 @@
     function closeAdminModal() {
       isAdminModalOpen = false;
       editingOriginalNo = null;
+      deleteEntryArea.classList.add("hidden");
       adminModal.classList.add("hidden");
       adminModal.classList.remove("flex");
       document.body.style.overflow = "";
     }
 
-    document.getElementById("admin-close-btn").addEventListener("click", closeAdminModal);
+    document.getElementById("admin-close-btn").addEventListener("click", () => {
+      if (!isPublishing) closeAdminModal();
+    });
     adminModal.addEventListener("click", (e) => {
-      if (e.target === adminModal) closeAdminModal();
+      if (e.target === adminModal && !isPublishing) closeAdminModal();
     });
 
     document.addEventListener("paste", (e) => {
@@ -1902,6 +1947,26 @@
       return await res.json();
     }
 
+    async function githubDeleteFile(owner, repo, path, message, token, sha) {
+      const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}`, {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: "application/vnd.github+json",
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          message,
+          sha
+        })
+      });
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.message || `GitHub削除エラー (${res.status})`);
+      }
+      return await res.json();
+    }
+
     function applyFormToMemoryArray() {
       const formEntry = getFormEntryData();
       const targetKey = editingOriginalNo !== null ? editingOriginalNo : formEntry.no;
@@ -1926,15 +1991,17 @@
       return formEntry;
     }
 
-    function buildCleanArrayBlock() {
-      const cleanList = [...HALL_OF_FAME_DATA]
+    function buildCleanArrayBlock(targetList = HALL_OF_FAME_DATA) {
+      const cleanList = [...targetList]
         .sort((a, b) => Number(a.no) - Number(b.no))
         .map((item) => ({
           ...item,
           image: item.image && item.image.startsWith("data:") ? `img/${item.no}.png` : (item.image || "")
         }));
       const blocks = cleanList.map((item) => formatEntryBlock(item)).join(",\n");
-      return `    // === HOF_DATA_START ===\n    const HALL_OF_FAME_DATA = [\n${blocks}\n    ];\n    // === HOF_DATA_END ===`;
+      return blocks
+        ? `    // === HOF_DATA_START ===\n    const HALL_OF_FAME_DATA = [\n${blocks}\n    ];\n    // === HOF_DATA_END ===`
+        : `    // === HOF_DATA_START ===\n    const HALL_OF_FAME_DATA = [];\n    // === HOF_DATA_END ===`;
     }
 
     // 🚀 サイトに本番保存（GitHubへ画像＆index.htmlを自動アップロード）
@@ -1952,9 +2019,7 @@
       }
 
       saveGitHubConfigInputs();
-      isPublishing = true;
-      publishGithubBtn.disabled = true;
-      publishGithubLabel.textContent = "⏳ GitHubに本番保存中...";
+      setActionButtonsBusy(true, "save", "⏳ GitHubに本番保存中...");
 
       try {
         const savedEntry = applyFormToMemoryArray();
@@ -2010,9 +2075,104 @@
       } catch (err) {
         showToast(`⚠️ 保存エラー: ${err.message}`, 5500);
       } finally {
-        isPublishing = false;
-        publishGithubBtn.disabled = false;
-        publishGithubLabel.textContent = "サイトに本番保存（更新しても消えない）";
+        setActionButtonsBusy(false);
+      }
+    });
+
+    // 🗑️ この構築をGitHub本番データ（＋対応画像）から削除
+    deleteEntryBtn.addEventListener("click", async () => {
+      if (isPublishing || editingOriginalNo === null) return;
+
+      const target = HALL_OF_FAME_DATA.find((d) => d.no === editingOriginalNo);
+      if (!target) {
+        showToast("⚠️ 削除対象のデータが見つかりませんでした");
+        return;
+      }
+
+      const confirmed = window.confirm(
+        `本当にこの殿堂入り記録を削除しますか？\n\nNo.${target.no}「${target.trainer}」\n※ GitHubの本番データおよび対応画像（存在する場合）から削除されます。`
+      );
+      if (!confirmed) return;
+
+      const owner = ghOwnerInput.value.trim();
+      const repo = ghRepoInput.value.trim();
+      const token = ghTokenInput.value.trim();
+
+      if (!owner || !repo || !token) {
+        showToast("⚠️ 上の欄に「ユーザー名・リポジトリ名・自動保存の鍵」を入力してください");
+        ghTokenInput.focus();
+        return;
+      }
+
+      saveGitHubConfigInputs();
+      setActionButtonsBusy(true, "delete", "⏳ GitHubから削除中...");
+
+      try {
+        const nextList = HALL_OF_FAME_DATA.filter((d) => d.no !== editingOriginalNo);
+
+        // 1. index.html を取得して対象を除いた配列で更新（失敗時にローカルだけ消えないよう先に実行）
+        const indexFile = await githubGetFile(owner, repo, "index.html", token);
+        if (!indexFile || !indexFile.content) {
+          throw new Error("GitHub上に index.html が見つかりませんでした。リポジトリ名を確認してください。");
+        }
+
+        const currentHtml = base64ToUtf8(indexFile.content);
+        const markerRegex = /\/\/ === HOF_DATA_START ===[\s\S]*?\/\/ === HOF_DATA_END ===/;
+        if (!markerRegex.test(currentHtml)) {
+          throw new Error("index.html 内のデータマーカーが見つかりませんでした。最新のHTMLを1度上書き保存してください。");
+        }
+
+        const updatedHtml = currentHtml.replace(markerRegex, buildCleanArrayBlock(nextList).trim());
+        await githubPutFile(
+          owner,
+          repo,
+          "index.html",
+          utf8ToBase64(updatedHtml),
+          `Delete Hall of Fame No.${target.no} (${target.trainer})`,
+          token,
+          indexFile.sha
+        );
+
+        // 2. 対応する画像ファイルがあり、他エントリーと共有されていない場合は画像も削除
+        let imgWarning = "";
+        const imgPath = target.image && target.image.startsWith("img/") ? target.image.trim() : "";
+        const isImageShared = imgPath !== "" && nextList.some((d) => d.image && d.image.trim() === imgPath);
+
+        if (imgPath && !isImageShared) {
+          try {
+            deleteEntryLabel.textContent = `⏳ 画像（${imgPath}）を削除中...`;
+            const existingImg = await githubGetFile(owner, repo, imgPath, token);
+            if (existingImg && existingImg.sha) {
+              await githubDeleteFile(
+                owner,
+                repo,
+                imgPath,
+                `Delete party screenshot ${imgPath}`,
+                token,
+                existingImg.sha
+              );
+            }
+          } catch (imgErr) {
+            imgWarning = `（ただし画像の削除に失敗: ${imgErr.message}）`;
+          }
+        }
+
+        // 3. GitHub更新成功後にメモリ＆一時バックアップを更新して再描画
+        HALL_OF_FAME_DATA.length = 0;
+        nextList.forEach((item) => HALL_OF_FAME_DATA.push(item));
+        saveLocalBackup();
+
+        closeAdminModal();
+        renderLatestPickup();
+        renderGrid();
+        showToast(
+          `🗑️ No.${target.no}「${target.trainer}」をGitHubから削除しました！${imgWarning}（約1分で反映）`,
+          5500
+        );
+      } catch (err) {
+        showToast(`⚠️ 削除エラー: ${err.message}`, 5500);
+      } finally {
+        setActionButtonsBusy(false);
       }
     });
 
@@ -2037,15 +2197,14 @@
     // =========================================================================
     // タブ切り替え＆スプレッドシート（2シート限定公開）埋め込み制御
     // =========================================================================
-    // ※ もし「視聴者構築」と「視聴者参加記録」が逆だった場合は、build と record のURLを入れ替えてください
     const SHEET_URLS = {
       build: {
-        embed: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQJt_Wd-Nd5aIMC0qA5RGvU6FRP4EFbj8dzSNL3d5I2QV1cthn7qDImYjxnxRu1VffNwRhdLZmr6ldu/pubhtml?gid=1868500106&single=true&widget=true&headers=false",
-        open: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQJt_Wd-Nd5aIMC0qA5RGvU6FRP4EFbj8dzSNL3d5I2QV1cthn7qDImYjxnxRu1VffNwRhdLZmr6ldu/pubhtml?gid=1868500106&single=true"
-      },
-      record: {
         embed: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQJt_Wd-Nd5aIMC0qA5RGvU6FRP4EFbj8dzSNL3d5I2QV1cthn7qDImYjxnxRu1VffNwRhdLZmr6ldu/pubhtml?gid=1768586500&single=true&widget=true&headers=false",
         open: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQJt_Wd-Nd5aIMC0qA5RGvU6FRP4EFbj8dzSNL3d5I2QV1cthn7qDImYjxnxRu1VffNwRhdLZmr6ldu/pubhtml?gid=1768586500&single=true"
+      },
+      record: {
+        embed: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQJt_Wd-Nd5aIMC0qA5RGvU6FRP4EFbj8dzSNL3d5I2QV1cthn7qDImYjxnxRu1VffNwRhdLZmr6ldu/pubhtml?gid=1868500106&single=true&widget=true&headers=false",
+        open: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQJt_Wd-Nd5aIMC0qA5RGvU6FRP4EFbj8dzSNL3d5I2QV1cthn7qDImYjxnxRu1VffNwRhdLZmr6ldu/pubhtml?gid=1868500106&single=true"
       }
     };
 
